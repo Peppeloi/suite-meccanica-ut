@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Suite Dimensionamento Meccanico — Ufficio Tecnico (v9.0)</title>
+<style>
+  :root { --bg:#0f172a; --panel:#1e293b; --light:#334155; --border:#475569; --text:#f8fafc; --muted:#94a3b8; --acc:#38bdf8; --ok:#22c55e; --warn:#f59e0b; --err:#ef4444; }
+  * { box-sizing:border-box; font-family:'Segoe UI',Arial,sans-serif; }
+  body { margin:0; background:var(--bg); color:var(--text); }
+  header { background:#020617; padding:12px 20px; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; }
+  header h1 { margin:0; font-size:1.1rem; color:var(--acc); }
+  nav { display:flex; background:var(--panel); border-bottom:1px solid var(--border); overflow-x:auto; }
+  nav button { background:none; border:none; color:var(--muted); padding:12px 14px; cursor:pointer; font-weight:600; border-bottom:3px solid transparent; white-space:nowrap; transition:0.2s; font-size:0.86rem; }
+  nav button:hover { color:#fff; background:rgba(255,255,255,0.04); }
+  nav button.active { color:var(--acc); border-bottom-color:var(--acc); background:rgba(56,189,248,0.08); }
+  main { padding:16px; max-width:1400px; margin:0 auto; }
+  .tab { display:none; } .tab.active { display:block; }
+  .grid { display:grid; grid-template-columns:1fr 1.1fr; gap:16px; }
+  .grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  .grid-3 { display:grid; grid-template-columns:repeat(3, 1fr); gap:16px; }
+  @media(max-width:1080px){ .grid-3{grid-template-columns:1fr 1fr;} }
+  @media(max-width:880px){ .grid, .grid-2, .grid-3{grid-template-columns:1fr;} }
+  .card { background:var(--panel); border:1px solid var(--border); border-radius:8px; padding:14px; display:flex; flex-direction:column; margin-bottom:16px; }
+  .card h2 { margin:0 0 10px 0; font-size:1rem; color:var(--acc); border-bottom:1px solid var(--light); padding-bottom:6px; }
+  .card h3 { margin:0 0 8px 0; font-size:0.95rem; color:#38bdf8; }
+  .row { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:8px; }
+  label { font-size:0.8rem; color:var(--muted); display:block; margin-bottom:2px; }
+  input, select { width:100%; background:#0f172a; border:1px solid var(--border); color:#fff; padding:6px 8px; border-radius:5px; font-size:0.9rem; }
+  .search-bar { width:100%; background:#020617; border:2px solid var(--acc); color:#fff; padding:10px 14px; border-radius:8px; font-size:0.95rem; margin-bottom:12px; }
+  .mat-bar { background:#0f172a; border:1px solid var(--light); border-radius:8px; padding:10px; margin-bottom:14px; display:grid; grid-template-columns:1.6fr 1fr 1fr 1fr 1fr; gap:8px; }
+  @media(max-width:900px){ .mat-bar{grid-template-columns:1fr 1fr;} }
+  .svg-box { background:#0b1120; border:1px solid var(--light); border-radius:6px; padding:8px; text-align:center; margin-bottom:10px; overflow-x:auto; }
+  pre { background:#0f172a; border:1px solid var(--light); border-radius:6px; padding:10px; white-space:pre-wrap; font-family:Consolas,monospace; font-size:0.85rem; line-height:1.45; margin:0; }
+  .formula-box { background:#09111e; border:1px solid #1e3a5f; border-left:4px solid #38bdf8; border-radius:6px; padding:10px; margin-top:10px; font-size:0.84rem; line-height:1.45; }
+  .formula-box .f-title { color:#38bdf8; font-weight:700; margin-bottom:4px; font-size:0.88rem; }
+  .formula-box code, .code-inline { background:#1e293b; color:#7dd3fc; padding:2px 6px; border-radius:4px; font-family:Consolas,monospace; font-weight:bold; }
+  .formula-box .f-why { color:#cbd5e1; margin-top:4px; }
+  .soll-desc { font-size:0.85rem; color:#e2e8f0; line-height:1.48; margin-bottom:8px; }
+  .soll-formula { background:#0f172a; border-left:3px solid #38bdf8; padding:6px 8px; font-family:Consolas,monospace; font-size:0.84rem; color:#7dd3fc; border-radius:4px; margin-bottom:6px; }
+  .soll-esempio { font-size:0.8rem; color:#fcd34d; background:rgba(245,158,11,0.1); padding:6px 8px; border-radius:4px; margin-top:4px; }
+  .btn-ex { background:#0284c7; color:#fff; border:none; padding:8px 12px; border-radius:6px; cursor:pointer; font-weight:600; font-size:0.82rem; margin-top:8px; transition:0.2s; display:inline-flex; align-items:center; justify-content:center; gap:6px; }
+  .btn-ex:hover { background:#0369a1; }
+  .btn-ex-sm { background:#1e293b; color:#38bdf8; border:1px solid #38bdf8; padding:5px 10px; border-radius:5px; cursor:pointer; font-weight:600; font-size:0.78rem; margin-top:6px; }
+  .btn-ex-sm:hover { background:#38bdf8; color:#0f172a; }
+  /* Modal Calcolo Svolto */
+  .modal-overlay { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(2,6,23,0.85); z-index:999; align-items:center; justify-content:center; padding:16px; }
+  .modal-overlay.open { display:flex; }
+  .modal-box { background:#1e293b; border:2px solid #38bdf8; border-radius:10px; max-width:720px; width:100%; max-height:90vh; overflow-y:auto; padding:20px; box-shadow:0 15px 40px rgba(0,0,0,0.6); }
+  .modal-hdr { display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #334155; padding-bottom:10px; margin-bottom:12px; }
+  .modal-hdr h3 { margin:0; color:#38bdf8; font-size:1.05rem; }
+  .modal-close { background:#ef4444; color:#fff; border:none; border-radius:5px; padding:5px 10px; cursor:pointer; font-weight:bold; }
+  .step-card { background:#0f172a; border-left:3px solid #22c55e; padding:10px 12px; border-radius:5px; margin-bottom:10px; font-size:0.88rem; line-height:1.5; }
+  .step-card strong { color:#86efac; }
+  .qa-box { background:#0f172a; border:1px solid #334155; border-left:4px solid #22c55e; border-radius:6px; padding:10px; margin-bottom:10px; }
+  .qa-q { color:#86efac; font-weight:700; font-size:0.9rem; margin-bottom:4px; }
+  .qa-a { color:#e2e8f0; font-size:0.85rem; line-height:1.45; }
+  table.th-table { width:100%; border-collapse:collapse; font-size:0.84rem; margin-bottom:10px; }
+  table.th-table th, table.th-table td { border:1px solid var(--border); padding:7px 9px; text-align:left; vertical-align:top; }
+  table.th-table th { background:#0f172a; color:#38bdf8; }
+  table.th-table tr:nth-child(even) { background:rgba(255,255,255,0.02); }
+  .matrix-box { display:inline-block; border-left:2px solid #38bdf8; border-right:2px solid #38bdf8; padding:6px 12px; font-family:Consolas,monospace; font-size:0.95rem; background:#0b1120; border-radius:4px; margin:6px 0; }
+  .sub-nav { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:14px; background:#0f172a; padding:8px; border-radius:6px; border:1px solid var(--light); }
+  .sub-btn { background:#1e293b; color:#cbd5e1; border:1px solid #475569; padding:6px 10px; border-radius:5px; cursor:pointer; font-size:0.8rem; font-weight:600; text-decoration:none; }
+  .sub-btn:hover { border-color:#38bdf8; color:#38bdf8; }
+  .toolbar { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px; background:#0f172a; padding:10px; border-radius:6px; border:1px solid var(--light); }
+  .btn-tool { background:#1e293b; color:#f8fafc; border:1px solid #475569; padding:7px 12px; border-radius:5px; cursor:pointer; font-size:0.84rem; font-weight:600; transition:0.15s; }
+  .btn-tool:hover { border-color:#38bdf8; color:#38bdf8; }
+  .btn-tool.danger { border-color:#ef4444; color:#fca5a5; }
+  .btn-tool.primary { background:#0284c7; border-color:#38bdf8; color:#fff; }
+  #cadCanvas { background:#070d19; border:1px solid #475569; border-radius:6px; cursor:grab; width:100%; max-width:780px; height:400px; display:block; }
+  #cadCanvas:active { cursor:grabbing; }
+  .ver-row { border-left:3px solid var(--ok); padding-left:10px; margin-bottom:10px; }
+  .kpi-row { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:10px; }
+  .kpi-box { background:#0f172a; border:1px solid #334155; border-radius:6px; padding:10px; text-align:center; }
+  .kpi-box .k-lbl { font-size:0.75rem; color:#94a3b8; }
+  .kpi-box .k-val { font-size:1.15rem; font-weight:bold; color:#38bdf8; margin-top:3px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>SUITE DIMENSIONAMENTO MECCANICO — UFFICIO TECNICO (v9.0)</h1>
+  <span style="color:#94a3b8;font-size:0.85rem;">Calcoli Svolti Passo-Passo, Schede Semplici Viti/Perni & Kit Colloquio • N, mm, MPa</span>
+</header>
+<nav>
+  <button class="active" onclick="openTab('t_easy',this)" style="color:#86efac;">★ Calcoli Facili (1-2 Viti, Perni, Piastre)</button>
+  <button onclick="openTab('t0',this)">0. Atlante + Calcoli Svolti</button>
+  <button onclick="openTab('t_teoria',this)" style="color:#fcd34d;">📘 Definizioni & Colloquio</button>
+  <button onclick="openTab('t1',this)">1. Mensola a L + Giunto</button>
+  <button onclick="openTab('t2',this)">2. Giunto Avanzato</button>
+  <button onclick="openTab('t3',this)">3. Piastre & Tubolari</button>
+  <button onclick="openTab('t4',this)">4. Perni & Cilindri</button>
+  <button onclick="openTab('t5',this)">5. Banco Prova</button>
+  <button onclick="openTab('t_ver',this)">6. Versioni</button>
+</nav>
+<main>
+  <div class="mat-bar">
+    <div><label>Materiale Base di riferimento</label>
+      <select id="matSel" onchange="setMat()">
+        <option value="S235">S235JR — Ferro comune (Rp0,2=235 | Rm=360)</option>
+        <option value="S355">S355JR — Strutturale telai (Rp0,2=355 | Rm=510)</option>
+        <option value="C45" selected>C45 Bonificato — Standard meccanico (Rp0,2=450 | Rm=700)</option>
+        <option value="42CrMo4">42CrMo4 Bonificato — Alta resistenza (Rp0,2=800 | Rm=1050)</option>
+        <option value="ALU6082">Alluminio 6082-T6 — Leggero (Rp0,2=250 | E=70.000)</option>
+      </select>
+    </div>
+    <div><label>Snervamento Rp0,2 [MPa]</label><input type="number" id="m_rp" value="450" oninput="calcAll()"></div>
+    <div><label>Rottura Rm [MPa]</label><input type="number" id="m_rm" value="700" oninput="calcAll()"></div>
+    <div><label>Modulo Elastico E [MPa]</label><input type="number" id="m_e" value="210000" oninput="calcAll()"></div>
+    <div><label>Rifollamento p_amm [MPa]</label><input type="number" id="m_p" value="100" oninput="calcAll()"></div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- TAB EASY: CALCOLI SEMPLICI E IMMEDIATI (1-2 VITI, PERNO, PIASTRA)        -->
+  <!-- ======================================================================= -->
+  <div id="t_easy" class="tab active">
+    <div style="margin-bottom:12px; color:#cbd5e1; font-size:0.92rem;">
+      <strong>Calcolatori Rapidi "A Prova di Errore":</strong> Inserisci pochi numeri semplici per sapere subito <strong>quanti kg regge una vite (o due viti)</strong>, quanto stringerla e quanto regge un perno o una staffa, con la <strong>spiegazione passo-passo</strong> sotto ogni formula.
+    </div>
+
+    <div class="grid-2">
+      <!-- SCHEDA FACILE 1: QUANTO REGGONO 1, 2 O N VITI? -->
+      <div class="card" style="border-color:#22c55e;">
+        <h2 style="color:#86efac;">1. Quanto reggono 1, 2 o più Viti? (Chili, Serraggio & Tenuta)</h2>
+        <div class="row">
+          <div><label>Misura della Vite</label>
+            <select id="ez_v" onchange="calcEasy()">
+              <option value="5">M5 (vite piccola)</option>
+              <option value="6" selected>M6 (standard carp. leggera)</option>
+              <option value="8">M8 (standard macchine)</option>
+              <option value="10">M10 (medio-pesante)</option>
+              <option value="12">M12 (pesante)</option>
+              <option value="16">M16 (molto pesante)</option>
+              <option value="20">M20 (strutturale)</option>
+            </select>
+          </div>
+          <div><label>Classe (scritta sulla testa)</label>
+            <select id="ez_cl" onchange="calcEasy()">
+              <option value="640">8.8 (Standard ferramente)</option>
+              <option value="900" selected>10.9 (Alta resistenza - Consigliata)</option>
+              <option value="1080">12.9 (Brunita altissima resistenza)</option>
+            </select>
+          </div>
+        </div>
+        <div class="row">
+          <div><label>Quante viti metti? (es. 1, 2, 4)</label>
+            <input type="number" id="ez_n" value="2" min="1" oninput="calcEasy()">
+          </div>
+          <div><label>Superfici a contatto</label>
+            <select id="ez_mu" onchange="calcEasy()">
+              <option value="0.15" selected>Acciaio su Acciaio pulito (μ = 0,15)</option>
+              <option value="0.10">Superfici unte d'olio (μ = 0,10)</option>
+              <option value="0.20">Superfici sabbiate / ruvide (μ = 0,20)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="kpi-row">
+          <div class="kpi-box"><div class="k-lbl">Tiro (Trazione) Max Sicuro</div><div class="k-val" id="ez_kpi_traz">-</div></div>
+          <div class="kpi-box"><div class="k-lbl">Tenuta Laterale (Attrito)</div><div class="k-val" id="ez_kpi_attr">-</div></div>
+          <div class="kpi-box"><div class="k-lbl">Chiave Dinamometrica</div><div class="k-val" id="ez_kpi_ms">-</div></div>
+        </div>
+
+        <pre id="ez_viti_out"></pre>
+
+        <div class="formula-box">
+          <div class="f-title">Come calcolarlo da solo a mano (Procedimento Passo-Passo):</div>
+          <div class="f-why">
+            <strong>Passo 1 — Trova l'area resistente del filetto (As):</strong> Non si usa il diametro esterno, ma l'area del nocciolo (es. M6 &rarr; 20,1 mm², M8 &rarr; 36,6 mm², M10 &rarr; 58 mm², M12 &rarr; 84,3 mm²).<br>
+            <strong>Passo 2 — Calcola quanto tira la vite quando la stringi (Precarico Fv):</strong><br>
+            <code>Fv = 0,70 × Rp0,2 × As</code> (su una 10.9, Rp0,2 = 900 MPa, quindi tiri al 70% = 630 MPa).<br>
+            <strong>Passo 3 — Calcola la coppia di serraggio (Ms):</strong><br>
+            <code>Ms [N·m] = 0,20 × Fv [N] × diametro [m]</code> (es. per M6 metti 0,006 m).<br>
+            <strong>Passo 4 — Quanti kg tiene di lato prima di scivolare?</strong><br>
+            <code>Forza_laterale = Fv × n_viti × 0,15</code> (dividi per 10 per avere i chili!).
+          </div>
+          <button class="btn-ex-sm" onclick="openSolvedModal('vite')">📖 Apri Esempio Svolto con Numeri (2 Viti M6 10.9)</button>
+        </div>
+      </div>
+
+      <!-- SCHEDA FACILE 2: QUANTO REGGE UN PERNO O UNA SPINA? -->
+      <div class="card" style="border-color:#38bdf8;">
+        <h2>2. Quanto regge un Perno o una Spina? (Taglio & Schiacciamento)</h2>
+        <div class="row">
+          <div><label>Diametro Perno / Spina d [mm]</label>
+            <input type="number" id="ez_dp" value="12" min="2" oninput="calcEasy()">
+          </div>
+          <div><label>Come è montato?</label>
+            <select id="ez_mont" onchange="calcEasy()">
+              <option value="2" selected>A Forcella (Doppio taglio — 2 piani)</option>
+              <option value="1">A Sbalzo (Taglio singolo — 1 piano)</option>
+            </select>
+          </div>
+        </div>
+        <div class="row">
+          <div><label>Spessore piastra su cui spinge s [mm]</label>
+            <input type="number" id="ez_sp" value="15" min="1" oninput="calcEasy()">
+          </div>
+          <div><label>Quanti perni / spine lavorano insieme?</label>
+            <input type="number" id="ez_np" value="1" min="1" oninput="calcEasy()">
+          </div>
+        </div>
+
+        <div class="kpi-row">
+          <div class="kpi-box"><div class="k-lbl">Regge al Taglio (Forbice)</div><div class="k-val" id="ez_kpi_taglio">-</div></div>
+          <div class="kpi-box"><div class="k-lbl">Regge il Foro (Rifollam.)</div><div class="k-val" id="ez_kpi_rif">-</div></div>
+          <div class="kpi-box"><div class="k-lbl">Carico Max Reale Sicuro</div><div class="k-val" id="ez_kpi_min">-</div></div>
+        </div>
+
+        <pre id="ez_perno_out"></pre>
+
+        <div class="formula-box">
+          <div class="f-title">Come calcolarlo da solo a mano (Procedimento Passo-Passo):</div>
+          <div class="f-why">
+            <strong>Passo 1 — Calcola l'area del tondo:</strong> <code>A = (3,14 × d²) / 4</code>.<br>
+            <strong>Passo 2 — Quanto regge prima di tranciarsi (Taglio)?</strong><br>
+            <code>F_taglio = τ_amm × A × piani_taglio</code> (dove <code>τ_amm ≈ 0,58 × Rp0,2 / 3</code>; piani = 2 se a forcella).<br>
+            <strong>Passo 3 — Quanto regge il foro prima di diventare ovale (Rifollamento)?</strong><br>
+            <code>F_foro = p_amm × d × s</code> (con <code>p_amm ≈ 100 MPa</code> su acciaio).<br>
+            <strong>Regola d'oro:</strong> Il carico massimo che puoi applicare è il <strong>più piccolo</strong> tra i due!
+          </div>
+          <button class="btn-ex-sm" onclick="openSolvedModal('perno')">📖 Apri Esempio Svolto con Numeri (Perno Ø12 a Forcella)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- TAB 0: ATLANTE VISIVO + FINESTRA CALCOLO SVOLTO PER OGNI SOLLECITAZIONE  -->
+  <!-- ======================================================================= -->
+  <div id="t0" class="tab">
+    <div style="margin-bottom:12px; color:#cbd5e1; font-size:0.92rem;">
+      <strong>Atlante Sollecitazioni con Procedimento Guidato:</strong> Clicca sul pulsante blu <strong>"📖 Apri Calcolo Svolto Passo-Passo"</strong> sotto qualsiasi sollecitazione per aprire la finestra con un esercizio numerico completo spiegato riga per riga.
+    </div>
+    <div class="grid-3">
+      <!-- 1. TRAZIONE -->
+      <div class="card">
+        <h3>1. Trazione (σ = N / A)</h3>
+        <div class="svg-box">
+          <svg width="280" height="105" viewBox="0 0 280 105">
+            <rect x="75" y="36" width="130" height="32" fill="#0284c7" fill-opacity="0.35" stroke="#38bdf8" stroke-width="2"/>
+            <rect x="65" y="40" width="150" height="24" fill="none" stroke="#f59e0b" stroke-dasharray="4,3" stroke-width="1.5"/>
+            <line x1="65" y1="52" x2="20" y2="52" stroke="#ef4444" stroke-width="3"/><polygon points="16,52 26,47 26,57" fill="#ef4444"/>
+            <line x1="215" y1="52" x2="260" y2="52" stroke="#ef4444" stroke-width="3"/><polygon points="264,52 254,47 254,57" fill="#ef4444"/>
+            <text x="140" y="22" fill="#fca5a5" font-size="11" text-anchor="middle" font-weight="bold">IL PEZZO SI ALLUNGA E SI ASSOTTIGLIA</text>
+          </svg>
+        </div>
+        <div class="soll-desc">Due forze opposte <strong>tirano</strong> il pezzo lungo il suo asse.</div>
+        <div class="soll-formula">σ = N / A &le; Rp0,2 / CS</div>
+        <div class="soll-esempio"><strong>Come procedere da solo:</strong><br>1. Calcola l'area <code>A</code> della sezione.<br>2. Dividi la forza <code>N</code> [Newton] per <code>A</code> [mm²].<br>3. Confronta il risultato [MPa] con <code>Rp0,2 / CS</code>.</div>
+        <button class="btn-ex" onclick="openSolvedModal('trazione')">📖 Apri Calcolo Svolto Passo-Passo</button>
+      </div>
+
+      <!-- 2. COMPRESSIONE E CARICO DI PUNTA -->
+      <div class="card">
+        <h3>2. Compressione & Carico di Punta</h3>
+        <div class="svg-box">
+          <svg width="280" height="105" viewBox="0 0 280 105">
+            <rect x="85" y="40" width="110" height="24" fill="#0284c7" fill-opacity="0.35" stroke="#38bdf8" stroke-width="2"/>
+            <path d="M 85 52 Q 140 26 195 52" fill="none" stroke="#f59e0b" stroke-dasharray="4,3" stroke-width="2"/>
+            <line x1="25" y1="52" x2="78" y2="52" stroke="#ef4444" stroke-width="3"/><polygon points="82,52 72,47 72,57" fill="#ef4444"/>
+            <line x1="255" y1="52" x2="202" y2="52" stroke="#ef4444" stroke-width="3"/><polygon points="198,52 208,47 208,57" fill="#ef4444"/>
+            <text x="140" y="18" fill="#fca5a5" font-size="11" text-anchor="middle" font-weight="bold">SCHIACCIA O SVERGOLA DI LATO (EULERO)</text>
+          </svg>
+        </div>
+        <div class="soll-desc">Spinge verso l'interno; se lungo e sottile <strong>svergola a banana</strong>.</div>
+        <div class="soll-formula">F_crit = (π² · E · J) / (K · L)²</div>
+        <div class="soll-esempio"><strong>Come procedere da solo:</strong><br>1. Calcola inerzia <code>J = π·d⁴ / 64</code>.<br>2. Moltiplica lunghezza <code>L</code> per <code>K</code> (0,7 se guidato, 1 se cerniera).<br>3. Verifica che <code>F_crit</code> sia almeno 2,5 volte la spinta!</div>
+        <button class="btn-ex" onclick="openSolvedModal('punta')">📖 Apri Calcolo Svolto Passo-Passo</button>
+      </div>
+
+      <!-- 3. TAGLIO PURO -->
+      <div class="card">
+        <h3>3. Taglio Puro (τ = T / n·A)</h3>
+        <div class="svg-box">
+          <svg width="280" height="105" viewBox="0 0 280 105">
+            <rect x="45" y="32" width="110" height="18" fill="#38bdf8" fill-opacity="0.35" stroke="#38bdf8"/>
+            <rect x="125" y="54" width="110" height="18" fill="#475569" stroke="#94a3b8"/>
+            <rect x="133" y="24" width="16" height="26" fill="#f59e0b" stroke="#fff"/>
+            <rect x="139" y="54" width="16" height="26" fill="#f59e0b" stroke="#fff"/>
+            <line x1="15" y1="41" x2="42" y2="41" stroke="#ef4444" stroke-width="3"/><polygon points="45,41 37,37 37,45" fill="#ef4444"/>
+            <line x1="265" y1="63" x2="238" y2="63" stroke="#ef4444" stroke-width="3"/><polygon points="235,63 243,59 243,67" fill="#ef4444"/>
+            <text x="140" y="16" fill="#fca5a5" font-size="11" text-anchor="middle" font-weight="bold">EFFETTO FORBICE (PIANO DI TAGLIO)</text>
+          </svg>
+        </div>
+        <div class="soll-desc">Cerca di <strong>tranciare di netto</strong> il perno lungo una sezione.</div>
+        <div class="soll-formula">τ = T / (n · A)   [n=1 singolo, n=2 forcella]</div>
+        <div class="soll-esempio"><strong>Come procedere da solo:</strong><br>1. Conta i piani di taglio <code>n</code> (2 se forcella).<br>2. Dividi la forza <code>T</code> per <code>(n × Area)</code>.<br>3. Confronta con <code>τ_amm ≈ 0,58 · (Rp0,2 / CS)</code>.</div>
+        <button class="btn-ex" onclick="openSolvedModal('taglio')">📖 Apri Calcolo Svolto Passo-Passo</button>
+      </div>
+
+      <!-- 4. FLESSIONE E FRECCIA -->
+      <div class="card">
+        <h3>4. Flessione & Freccia (σ_f | f)</h3>
+        <div class="svg-box">
+          <svg width="280" height="105" viewBox="0 0 280 105">
+            <rect x="25" y="18" width="16" height="68" fill="#475569"/>
+            <rect x="41" y="40" width="180" height="18" fill="#0284c7" fill-opacity="0.35" stroke="#38bdf8"/>
+            <path d="M 41 49 Q 135 52 221 74" fill="none" stroke="#f59e0b" stroke-dasharray="4,3" stroke-width="2.5"/>
+            <line x1="215" y1="10" x2="215" y2="36" stroke="#ef4444" stroke-width="3"/><polygon points="215,40 210,31 220,31" fill="#ef4444"/>
+            <text x="135" y="22" fill="#fca5a5" font-size="10.5" text-anchor="middle" font-weight="bold">SOPRA TIRA (+), SOTTO SCHIACCIA (-)</text>
+          </svg>
+        </div>
+        <div class="soll-desc">Fa <strong>incurvare</strong> il pezzo; massima tensione sui bordi esterni.</div>
+        <div class="soll-formula">σ_f = (F·L) / Wf  |  f = (F·L³) / (3·E·J)</div>
+        <div class="soll-esempio"><strong>Come procedere da solo:</strong><br>1. Calcola <code>Mf = F × L</code>, <code>Wf = b·h²/6</code>, <code>J = b·h³/12</code>.<br>2. Trova <code>σ_f = Mf / Wf</code> (non si rompe?).<br>3. Trova <code>f = (F·L³)/(3·E·J)</code> (non flette troppo?).</div>
+        <button class="btn-ex" onclick="openSolvedModal('flessione')">📖 Apri Calcolo Svolto Passo-Passo</button>
+      </div>
+
+      <!-- 5. TORSIONE -->
+      <div class="card">
+        <h3>5. Torsione (τ_t = Mt / Wt)</h3>
+        <div class="svg-box">
+          <svg width="280" height="105" viewBox="0 0 280 105">
+            <rect x="25" y="22" width="16" height="60" fill="#475569"/>
+            <rect x="41" y="40" width="175" height="24" fill="#0284c7" fill-opacity="0.35" stroke="#38bdf8" stroke-width="2"/>
+            <path d="M 41 46 C 100 46, 150 60, 216 60" fill="none" stroke="#f59e0b" stroke-dasharray="4,3" stroke-width="2"/>
+            <path d="M 226 28 A 22 22 0 1 1 226 78" fill="none" stroke="#ef4444" stroke-width="3"/><polygon points="226,81 221,72 231,73" fill="#ef4444"/>
+            <text x="140" y="20" fill="#fca5a5" font-size="11" text-anchor="middle" font-weight="bold">L'ALBERO VIENE "STRIZZATO" RUOTANDO</text>
+          </svg>
+        </div>
+        <div class="soll-desc">Coppia torcente <strong>Mt</strong> che torce l'albero lungo il suo asse.</div>
+        <div class="soll-formula">τ_t = Mt / Wt   [Tondo: Wt ≈ 0,196 · d³]</div>
+        <div class="soll-esempio"><strong>Come procedere da solo:</strong><br>1. Converti <code>Mt</code> da N·m a N·mm (moltiplica × 1000).<br>2. Calcola <code>Wt = 0,196 × d³</code>.<br>3. Dividi <code>Mt / Wt</code> e confronta con <code>τ_amm</code>.</div>
+        <button class="btn-ex" onclick="openSolvedModal('torsione')">📖 Apri Calcolo Svolto Passo-Passo</button>
+      </div>
+
+      <!-- 6. RIFOLLAMENTO -->
+      <div class="card">
+        <h3>6. Rifollamento (p = F / d·s)</h3>
+        <div class="svg-box">
+          <svg width="280" height="105" viewBox="0 0 280 105">
+            <rect x="55" y="20" width="170" height="64" rx="6" fill="#334155" stroke="#64748b" stroke-width="2"/>
+            <ellipse cx="145" cy="52" rx="28" ry="20" fill="#0b1120" stroke="#f59e0b" stroke-dasharray="4,2" stroke-width="2"/>
+            <circle cx="152" cy="52" r="19" fill="#38bdf8" fill-opacity="0.7" stroke="#fff" stroke-width="1.5"/>
+            <line x1="85" y1="52" x2="132" y2="52" stroke="#ef4444" stroke-width="3"/><polygon points="136,52 127,47 127,57" fill="#ef4444"/>
+            <text x="140" y="14" fill="#fca5a5" font-size="11" text-anchor="middle" font-weight="bold">IL PERNO DURO OVALIZZA IL FORO</text>
+          </svg>
+        </div>
+        <div class="soll-desc">Schiacciamento della parete del foro contro il perno.</div>
+        <div class="soll-formula">p = F / (d · s) &le; p_amm (80–120 MPa)</div>
+        <div class="soll-esempio"><strong>Come procedere da solo:</strong><br>1. Moltiplica diametro perno <code>d</code> × spessore piastra <code>s</code>.<br>2. Dividi la forza <code>F</code> per <code>(d × s)</code>.<br>3. Se supera 100 MPa aumenta <code>s</code> o metti una boccola!</div>
+        <button class="btn-ex" onclick="openSolvedModal('rifollamento')">📖 Apri Calcolo Svolto Passo-Passo</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- TAB TEORIA: KIT COMPLETO DEFINIZIONI + DOMANDE COLLOQUIO UT             -->
+  <!-- ======================================================================= -->
+  <div id="t_teoria" class="tab">
+    <input type="text" class="search-bar" id="theorySearch" placeholder="Cerca parola chiave (es. bonifica, cuscinetti, saldatura, fatica, rugosità, BOM, riduttore, GD&T...)" oninput="filterTheory()">
+
+    <div class="sub-nav">
+      <a class="sub-btn" href="#sec_motori">1. Motori</a>
+      <a class="sub-btn" href="#sec_riduttori">2. Riduttori</a>
+      <a class="sub-btn" href="#sec_rendimenti">3. Rendimenti</a>
+      <a class="sub-btn" href="#sec_ruote">4. Ruote Dentate</a>
+      <a class="sub-btn" href="#sec_tolleranze">5. Tolleranze & Rugosità</a>
+      <a class="sub-btn" href="#sec_matrice">6. Matrice Tensioni & Fatica</a>
+      <a class="sub-btn" href="#sec_alberi_viti">7. Alberi, Viti & Cuscinetti</a>
+      <a class="sub-btn" href="#sec_materiali_tratt">8. Acciai, Trattamenti & Saldature</a>
+      <a class="sub-btn" href="#sec_pneum_oleo">9. Pneumatica, Oleodinamica & CE</a>
+      <a class="sub-btn" href="#sec_colloquio_qa" style="border-color:#22c55e;color:#86efac;">10. Domande & Risposte Colloquio</a>
+    </div>
+
+    <!-- 1. MOTORI -->
+    <div class="card theory-card" id="sec_motori">
+      <h2>1. Cos'è un Motore e Tutti i Tipi di Motori Industriali</h2>
+      <div class="soll-desc"><strong>Definizione:</strong> Macchina che trasforma energia primaria (elettrica, pressione fluido, combustione) in <strong>energia meccanica</strong> (coppia <em>C</em> e velocità <em>n</em>).</div>
+      <div class="grid-2">
+        <table class="th-table">
+          <thead><tr><th>Motori Elettrici</th><th>Come funziona</th><th>Dove si usa</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Asincrono Trifase (AC)</strong></td><td>Campo magnetico rotante trascina il rotore con scorrimento (es. 1450 rpm a 50 Hz). Sotto inverter regola i giri.</td><td>Pompe, nastri, centraline. Economico e indistruttibile.</td></tr>
+            <tr><td><strong>Brushless / Sincrono</strong></td><td>Magneti permanenti + encoder. Coppia alta anche a bassi giri, altissima dinamica.</td><td>Assi CNC, robotica, posizionamenti rapidi.</td></tr>
+            <tr><td><strong>Passo-Passo (Stepper)</strong></td><td>Ruota a scatti discreti (es. 1,8°/passo) ad anello aperto. Perde passi se sovraccarico.</td><td>Piccoli posizionamenti economici (stampanti 3D, registri).</td></tr>
+            <tr><td><strong>Corrente Continua (DC)</strong></td><td>Alimentato in DC tramite collettore a spazzole.</td><td>Trazione a batteria, piccoli attuatori.</td></tr>
+            <tr><td><strong>Motore Lineare</strong></td><td>Brushless "srotolato" in piano: traslazione diretta senza viti o cinghie (gioco zero).</td><td>Macchine ad altissima velocità e precisione.</td></tr>
+          </tbody>
+        </table>
+        <div>
+          <table class="th-table">
+            <thead><tr><th>Altri Motori</th><th>Principio fisico</th><th>Caratteristiche</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Oleodinamico (Idraulico)</strong></td><td>Olio a 150–300 bar su ingranaggi, palette o pistoni.</td><td>Coppie enormi in poco spazio, resiste agli stalli.</td></tr>
+              <tr><td><strong>Pneumatico</strong></td><td>Aria a 6 bar su palette.</td><td>Leggero, altissimi giri, sicuro ATEX, basso rendimento.</td></tr>
+              <tr><td><strong>Endotermico (Termico)</strong></td><td>Combustione interna (Otto / Diesel) su biella-manovella.</td><td>Macchine mobili autonome, gruppi elettrogeni.</td></tr>
+            </tbody>
+          </table>
+          <div class="soll-formula">Potenza:  P [W] = C [N·m] · ω [rad/s]   |   C [N·m] = (9550 · P [kW]) / n [giri/min]</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. RIDUTTORI -->
+    <div class="card theory-card" id="sec_riduttori">
+      <h2>2. Cos'è un Riduttore e Principali Tipi di Riduttori</h2>
+      <div class="soll-desc"><strong>Definizione:</strong> Organo meccanico che <strong>riduce i giri</strong> (<span class="code-inline">n_out = n_in / i</span>) e <strong>moltiplica la coppia</strong> (<span class="code-inline">C_out = C_in · i · η</span>).</div>
+      <table class="th-table">
+        <thead><tr><th>Tipo di Riduttore</th><th>Assi & Rendimento η</th><th>Caratteristiche & Uso</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Coassiale (Cilindrici)</strong></td><td>Paralleli / in linea • <strong>η = 95–98%</strong></td><td>Denti elicoidali silenziosi, altissimo rendimento.</td></tr>
+          <tr><td><strong>Vite Senza Fine (VSF)</strong></td><td>Ortogonali 90° • <strong>η = 50–85%</strong></td><td>Compatto, economico, per i &gt; 35 è <strong>irreversibile</strong> (frena il carico). Scalda molto.</td></tr>
+          <tr><td><strong>Ortogonale (Conici)</strong></td><td>Ortogonali 90° • <strong>η = 92–96%</strong></td><td>Salvaspazio a 90° con alto rendimento.</td></tr>
+          <tr><td><strong>Epicicloidale (Planetario)</strong></td><td>Coassiale • <strong>η = 95–97%</strong></td><td>Solare + satelliti + corona. Gioco ridotto, alta coppia per servomotori.</td></tr>
+          <tr><td><strong>Harmonic / Cicloide</strong></td><td>Coassiale • <strong>η = 80–90%</strong></td><td>Gioco zero, rapporti altissimi (i = 50–300) in un solo stadio.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- 3. RENDIMENTI -->
+    <div class="card theory-card" id="sec_rendimenti">
+      <h2>3. Calcolo Rendimento: Serie vs Parallelo</h2>
+      <div class="soll-formula">
+        • <strong>Rendimento Base:</strong> η = P_uscita / P_ingresso (sempre &lt; 1)<br>
+        • <strong>In SERIE (Cascata):</strong> η_tot = η1 × η2 × η3 × ... × ηn (si moltiplicano!)<br>
+        • <strong>In PARALLELO (Rami divisi):</strong> η_tot = (P_out1 + P_out2) / (P_in1 + P_in2) = α1·η1 + α2·η2 (media pesata delle potenze)
+      </div>
+    </div>
+
+    <!-- 4. RUOTE DENTATE -->
+    <div class="card theory-card" id="sec_ruote">
+      <h2>4. Ruote Dentate & Numero Minimo di Denti</h2>
+      <div class="soll-formula">
+        • <strong>Modulo:</strong> m = D / Z  |  <strong>Diametro Primitivo:</strong> D = m · Z  |  <strong>Esterno:</strong> De = m · (Z + 2)<br>
+        • <strong>Interasse:</strong> I = m · (Z1 + Z2) / 2  |  <strong>Rapporto:</strong> i = Z2 / Z1 = n1 / n2 = C2 / C1
+      </div>
+      <div class="soll-esempio"><strong>Denti Minimi (Z_min) per evitare il Sottotaglio (α = 20°):</strong><br>
+      • <strong>Z_min teorico:</strong> 2 / sin²(20°) = <strong>17 denti</strong> (18 standard). • <strong>Z_min pratico:</strong> <strong>14 denti</strong> senza sottotaglio severo.</div>
+    </div>
+
+    <!-- 5. TOLLERANZE E RUGOSITA -->
+    <div class="card theory-card" id="sec_tolleranze">
+      <h2>5. Tolleranze Dimensionali (ISO 286), Geometriche (GD&T) e Rugosità (Ra)</h2>
+      <div class="grid-3">
+        <div class="soll-desc"><strong>Dimensionali (es. Ø20 H7/g6):</strong><br>MAIUSCOLA = Foro (H7: min=0). minuscola = Albero.<br>• <strong>H7/g6:</strong> Gioco (scorrimento).<br>• <strong>H7/k6:</strong> Incerto (cuscinetti, spine).<br>• <strong>H7/p6:</strong> Interferenza (piantaggio).</div>
+        <div class="soll-desc"><strong>Geometriche (GD&T):</strong><br>• Forma: Rettilineità (⏤), Planarità (⏥), Circolarità (○), Cilindricità (⌭).<br>• Orientamento (Datum A): Parallelismo (∥), Perpendicolarità (⊥).<br>• Posizione: Localizzazione (⌖), Concentricità (◎), Oscillazione (↗).</div>
+        <div class="soll-desc"><strong>Rugosità (Ra):</strong><br>• Ra 6,3–12,5 µm: Sgrossatura.<br>• Ra 3,2 µm: Standard officina.<br>• Ra 1,6 µm: Piani appoggio fini.<br>• Ra 0,4–0,8 µm: Rettifica (cuscinetti, paraolio, guide).</div>
+      </div>
+    </div>
+
+    <!-- 6. MATRICE TENSIONI E FATICA -->
+    <div class="card theory-card" id="sec_matrice">
+      <h2>6. Sollecitazioni Base, Matrice delle Tensioni (Cauchy) & Fatica</h2>
+      <div class="matrix-box">┌ σx τxy τxz ┐<br>[σ] = │ τyx σy τyz │<br>└ τzx τzy σz ┘</div>
+      <div class="soll-desc">Diagonale (σx, σy, σz) = <strong>Tensioni Normali</strong>. Fuori diagonale (τ) = <strong>Tensioni Tangenziali</strong>. Von Mises: <span class="code-inline">σ_id = √(σ² + 3·τ²) &le; Rp0,2 / CS</span>. Contro la <strong>Fatica</strong>: mettere sempre raggi di raccordo R &ge; 2 mm e usare <span class="code-inline">σ_amm ≈ Rm / 4,5</span>.</div>
+    </div>
+
+    <!-- 7. ALBERI, VITI E CUSCINETTI -->
+    <div class="card theory-card" id="sec_alberi_viti">
+      <h2>7. Incastri, Coppia Albero, Trazione Vite & Cuscinetti Volventi</h2>
+      <div class="soll-formula">
+        • <strong>Mozzi:</strong> Linguetta UNI 6604 (fianchi) | Chiavetta (forzata 1:100) | Calettatore (attrito 360° zero gioco).<br>
+        • <strong>Coppia Albero Pieno:</strong> Mt = τ_amm · 0,196 · d³.<br>
+        • <strong>Trazione Vite (su area nocciolo As):</strong> σ_t = F / As | Precarico Fv = 0,7·Rp0,2·As | Coppia Ms ≈ 0,2·Fv·d.<br>
+        • <strong>Cuscinetti:</strong> Anello che <strong>ruota</strong> rispetto al carico &rarr; <strong>interferenza</strong> (k6); anello <strong>fisso</strong> &rarr; <strong>gioco</strong> (H7).
+      </div>
+    </div>
+
+    <!-- 8. ACCIAI, TRATTAMENTI E SALDATURE -->
+    <div class="card theory-card" id="sec_materiali_tratt">
+      <h2>8. Acciai, Trattamenti Termici & Saldature</h2>
+      <div class="soll-desc">
+        • <strong>Acciai:</strong> <strong>S235/S355</strong> (carpenteria saldabile), <strong>C45</strong> (standard lavorazioni), <strong>42CrMo4</strong> (bonificato alta resistenza per perni/alberi), <strong>18NiCrMo5</strong> (cementazione antiusura), <strong>Alluminio 6082/7075</strong> (E=70.000 MPa: flette 3x l'acciaio!).<br>
+        • <strong>Trattamenti:</strong> <strong>Bonifica</strong> (resistenza a cuore), <strong>Cementazione</strong> (pelle durissima 60 HRC + cuore tenace), <strong>Nitrurazione</strong> (500°C zero deformazioni), <strong>Distensione</strong> (scarica tensioni post-saldatura prima di fresare).
+      </div>
+    </div>
+
+    <!-- 9. PNEUMATICA, OLEODINAMICA E CE -->
+    <div class="card theory-card" id="sec_pneum_oleo">
+      <h2>9. Pneumatica (6 bar), Oleodinamica (200 bar) & Direttiva Macchine (CE)</h2>
+      <div class="soll-desc">
+        • <strong>Pneumatica (6 bar):</strong> Aria comprimibile, bloccaggi rapidi (pressori). <strong>Oleodinamica (150–250 bar):</strong> Olio incomprimibile, forze enormi in poco spazio. <strong>Oleopneumatico:</strong> Avvicinamento ad aria + spinta finale ad olio.<br>
+        • <strong>Direttiva Macchine (2006/42/CE):</strong> Analisi rischi (ISO 12100), distanze ripari (ISO 13857), Performance Level circuiti sicurezza (ISO 13849-1: PL a &rarr; PL e), Fascicolo Tecnico.
+      </div>
+    </div>
+
+    <!-- 10. DOMANDE & RISPOSTE COLLOQUIO -->
+    <div class="card theory-card" id="sec_colloquio_qa" style="border-color:#22c55e;">
+      <h2 style="color:#86efac;">10. Domande & Risposte Simulate per il Colloquio</h2>
+      <div class="qa-box"><div class="qa-q">D1: "Un braccio flette troppo: cambiamo acciaio da S235 a 42CrMo4?"</div><div class="qa-a"><strong>Risposta:</strong> "No, E = 210.000 MPa per tutti gli acciai. Per ridurre la freccia devo aumentare lo spessore H (entra al cubo in J) o aggiungere una nervatura."</div></div>
+      <div class="qa-box"><div class="qa-q">D2: "Come fissi un gruppo soggetto a urti laterali ripetuti?"</div><div class="qa-a"><strong>Risposta:</strong> "Viti 10.9 per schiacciare il pacco per attrito + battuta fresata o 2 spine cilindriche temperate in fori H7 per assorbire il taglio puro senza gioco."</div></div>
+      <div class="qa-box"><div class="qa-q">D3: "Ciclo corretto per un bancale elettrosaldato di precisione?"</div><div class="qa-a"><strong>Risposta:</strong> "Acciaio S235/S355 &rarr; Saldatura &rarr; Distensione termica &rarr; Fresatura piani guida e fori di riferimento."</div></div>
+      <div class="qa-box"><div class="qa-q">D4: "Come gestisci urgenze officina, commesse e standardizzazione?"</div><div class="qa-a"><strong>Risposta:</strong> "Prima sblocco l'officina per non fermare il montaggio, poi seguo le commesse partendo dai particolari a lungo lead-time, infine standardizzo i gruppi ricorrenti e aggiorno le BOM."</div></div>
+    </div>
+  </div>
+
+  <!-- TAB 1, 2, 3, 4, 5, 6 (INVARIATI E COMPLETAMENTE OPERATIVI) -->
+  <div id="t1" class="tab">
+    <div class="grid">
+      <div class="card">
+        <h2>Geometria Staffa a L, Prolunga e Viti</h2>
+        <div class="row"><div><label>Larghezza piastre b [mm]</label><input type="number" id="cj_b" value="40" oninput="calcCJ()"></div><div><label>Forza in punta F [N]</label><input type="number" id="cj_F" value="1000" oninput="calcCJ()"></div></div>
+        <div class="row"><div><label>Spessore Staffa a L s1 [mm]</label><input type="number" id="cj_s1" value="10" oninput="calcCJ()"></div><div><label>Spessore Prolunga s2 [mm]</label><input type="number" id="cj_s2" value="10" oninput="calcCJ()"></div></div>
+        <div class="row"><div><label>Sbalzo totale L_tot [mm]</label><input type="number" id="cj_Ltot" value="150" oninput="calcCJ()"></div><div><label>Sovrapposizione L_ov [mm]</label><input type="number" id="cj_Lov" value="45" oninput="calcCJ()"></div></div>
+        <div class="row"><div><label>Viti giunto centrale</label><select id="cj_vg" onchange="calcCJ()"><option value="5">M5</option><option value="6" selected>M6</option><option value="8">M8</option><option value="10">M10</option></select></div><div><label>N° viti / Interasse [mm]</label><div style="display:flex;gap:6px;"><input type="number" id="cj_ng" value="2" oninput="calcCJ()"><input type="number" id="cj_passo" value="15" oninput="calcCJ()"></div></div></div>
+        <div class="row"><div><label>Distanza vite-fulcro 'a' [mm]</label><input type="number" id="cj_a" value="12" oninput="calcCJ()"></div><div><label>Viti parete / Braccio h_m [mm]</label><div style="display:flex;gap:6px;"><select id="cj_vm" onchange="calcCJ()"><option value="6" selected>2x M6</option><option value="8">2x M8</option><option value="10">2x M10</option></select><input type="number" id="cj_hm" value="35" oninput="calcCJ()"></div></div></div>
+      </div>
+      <div class="card"><h2>Schema e Diagnosi Completa</h2><div class="svg-box" id="cj_svg"></div><pre id="cj_out"></pre></div>
+    </div>
+  </div>
+
+  <div id="t2" class="tab">
+    <div class="grid">
+      <div class="card">
+        <h2>Giunto Bullonato Piastra-su-Piastra</h2>
+        <div class="row"><div><label>Vite / Classe</label><div style="display:flex;gap:6px;"><select id="j_v" onchange="calcJ()"><option value="8">M8</option><option value="10">M10</option><option value="12" selected>M12</option><option value="16">M16</option></select><select id="j_cl" onchange="calcJ()"><option value="640">8.8</option><option value="900" selected>10.9</option><option value="1080">12.9</option></select></div></div><div><label>N° Viti / Interasse p [mm]</label><div style="display:flex;gap:6px;"><input type="number" id="j_nv" value="4" oninput="calcJ()"><input type="number" id="j_p" value="100" oninput="calcJ()"></div></div></div>
+        <div class="row"><div><label>Taglio Laterale Ft [N]</label><input type="number" id="j_ft" value="25000" oninput="calcJ()"></div><div><label>Altezza Ft 'h' [mm]</label><input type="number" id="j_h" value="60" oninput="calcJ()"></div></div>
+        <div class="row"><div><label>Trazione Assiale Fa [N]</label><input type="number" id="j_fa" value="4000" oninput="calcJ()"></div><div><label>N° Spine / Ø Spina [mm]</label><div style="display:flex;gap:6px;"><input type="number" id="j_nsp" value="2" oninput="calcJ()"><input type="number" id="j_dsp" value="10" oninput="calcJ()"></div></div></div>
+      </div>
+      <div class="card"><h2>Schema Giunto & Risultati</h2><div class="svg-box" id="j_svg"></div><pre id="j_out"></pre></div>
+    </div>
+  </div>
+
+  <div id="t3" class="tab">
+    <div class="grid">
+      <div class="card">
+        <h2>Flessione & Freccia (Piena o Tubolare Cavo)</h2>
+        <div class="row"><div><label>Tipo Sezione</label><select id="p_sez" onchange="calcP()"><option value="piena">Piastra Piena (B × H)</option><option value="tubo">Tubolare Cavo (B × H × s)</option></select></div><div><label>Forza F [N]</label><input type="number" id="p_F" value="25000" oninput="calcP()"></div></div>
+        <div class="row"><div><label>Sbalzo L [mm]</label><input type="number" id="p_L" value="120" oninput="calcP()"></div><div><label>Spessore parete s [mm]</label><input type="number" id="p_s" value="4" oninput="calcP()"></div></div>
+        <div class="row"><div><label>Larghezza B [mm]</label><input type="number" id="p_B" value="100" oninput="calcP()"></div><div><label>Altezza H [mm]</label><input type="number" id="p_H" value="35" oninput="calcP()"></div></div>
+      </div>
+      <div class="card"><h2>Schema Flessione & Risultati</h2><div class="svg-box" id="p_svg"></div><pre id="p_out"></pre></div>
+    </div>
+  </div>
+
+  <div id="t4" class="tab">
+    <div class="grid">
+      <div class="card">
+        <h2>Perno & Cilindro</h2>
+        <div class="row"><div><label>Forza Perno [N] / Ø [mm]</label><div style="display:flex;gap:6px;"><input type="number" id="pc_Fp" value="40000" oninput="calcPC()"><input type="number" id="pc_dp" value="22" oninput="calcPC()"></div></div><div><label>Spessore supporto s [mm]</label><input type="number" id="pc_sp" value="25" oninput="calcPC()"></div></div>
+        <div class="row"><div><label>Alesaggio D [mm] / Stelo d [mm]</label><div style="display:flex;gap:6px;"><input type="number" id="pc_D" value="125" oninput="calcPC()"><input type="number" id="pc_d" value="32" oninput="calcPC()"></div></div><div><label>Pressione [bar] / Corsa L [mm]</label><div style="display:flex;gap:6px;"><input type="number" id="pc_P" value="6" oninput="calcPC()"><input type="number" id="pc_L" value="350" oninput="calcPC()"></div></div></div>
+      </div>
+      <div class="card"><h2>Schemi Perno & Cilindro</h2><div class="svg-box" id="pc_svg"></div><pre id="pc_out"></pre></div>
+    </div>
+  </div>
+
+  <div id="t5" class="tab">
+    <div class="grid">
+      <div class="card">
+        <h2>Banco Prova Interattivo</h2>
+        <div class="toolbar">
+          <button class="btn-tool" onclick="addBlock()">+ Blocco</button>
+          <button class="btn-tool" onclick="addSupport()">+ Vincolo</button>
+          <button class="btn-tool" onclick="addBolt()">+ Vite</button>
+          <button class="btn-tool danger" onclick="resetSandbox()">Reset</button>
+          <button class="btn-tool primary" onclick="solveSandbox()">▶ CALCOLA</button>
+        </div>
+        <div class="row"><div><label>Forza F [N]</label><input type="number" id="sb_F" value="1500" oninput="solveSandbox()"></div><div><label>Viti</label><select id="sb_vite" onchange="solveSandbox()"><option value="6" selected>M6</option><option value="8">M8</option><option value="10">M10</option><option value="12">M12</option></select></div></div>
+        <div class="row"><div><label>Spessore [mm]</label><input type="number" id="sb_b" value="40" oninput="solveSandbox()"></div><div><label>Scala</label><input type="text" readonly value="Trascina i blocchi con il mouse"></div></div>
+        <canvas id="cadCanvas" width="760" height="390"></canvas>
+      </div>
+      <div class="card"><h2>Risultati Struttura</h2><pre id="sb_out" style="flex:1;"></pre></div>
+    </div>
+  </div>
+
+  <div id="t_ver" class="tab">
+    <div class="card">
+      <h2>Registro Versioni & Aggiornamenti</h2>
+      <div class="ver-row"><strong style="color:#86efac;">v9.0 (Attuale) — Calcoli Facili (1-2 Viti, Perni) & Finestre Calcoli Svolti Passo-Passo</strong><div class="soll-desc">Aggiunta scheda iniziale "Calcoli Facili" per calcolare subito quanti kg reggono 1, 2 o più viti (tiro, attrito, coppia chiave) e quanto regge un perno/spina; aggiunte spiegazioni "Come procedere da solo" e finestre modali con esercizi svolti passo-passo per tutte le 6 sollecitazioni.</div></div>
+      <div class="ver-row"><strong style="color:#86efac;">v8.0 — Kit Definizioni & Domande Colloquio</strong><div class="soll-desc">Aggiunte definizioni su cuscinetti, rugosità Ra, acciai, trattamenti termici, saldature, pneumatica/oleodinamica, Direttiva Macchine CE e 8 domande/risposte simulate.</div></div>
+      <div class="ver-row"><strong style="color:#86efac;">v1.0 – v7.0 — Atlante, Banco Prova & Versione Mobile PWA</strong><div class="soll-desc">Implementazione moduli di calcolo, sandbox drag & drop, atlante SVG e versione mobile PWA.</div></div>
+    </div>
+  </div>
+</main>
+
+<!-- FINESTRA MODALE PER CALCOLI SVOLTI PASSO-PASSO -->
+<div class="modal-overlay" id="solvedModal" onclick="if(event.target===this) closeSolvedModal()">
+  <div class="modal-box">
+    <div class="modal-hdr">
+      <h3 id="modalTitle">Esercizio Svolto Passo-Passo</h3>
+      <button class="modal-close" onclick="closeSolvedModal()">✕ CHIUDI</button>
+    </div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<script>
+const MATS = { S235:[235,360,210000,75], S355:[355,510,210000,95], C45:[450,700,210000,100], '42CrMo4':[800,1050,210000,140], ALU6082:[250,310,70000,45] };
+const AS = { 5:14.2, 6:20.1, 8:36.6, 10:58.0, 12:84.3, 16:157.0, 20:245.0 };
+
+const SOLVED_EXAMPLES = {
+  vite: {
+    title: "Esercizio Svolto: Quanto reggono 2 Viti M6 (Classe 10.9)?",
+    steps: [
+      "<strong>Dati del problema:</strong> Hai 2 viti <strong>M6</strong> di classe <strong>10.9</strong> (quindi snervamento <code>Rp0,2 = 900 MPa</code>) che fissano due piastre in acciaio pulito (attrito <code>μ = 0,15</code>).",
+      "<strong>Passo 1 — Area resistente del filetto (As):</strong> Per una M6, la tabella ISO dà <code>As = 20,1 mm²</code>.",
+      "<strong>Passo 2 — Quanto tira OGNI vite quando la stringi (Precarico Fv):</strong><br>Si stringe al 70% dello snervamento:<br><code>Fv = 0,70 × 900 MPa × 20,1 mm² = 12.663 N</code> (cioè circa <strong>1.290 kg</strong> per vite!).<br>Con <strong>2 viti</strong> schiacci le piastre con <code>2 × 12.663 = 25.326 N</code> (<strong>2.580 kg</strong>).",
+      "<strong>Passo 3 — Coppia da impostare sulla chiave dinamometrica:</strong><br><code>Ms = 0,20 × 12.663 N × 0,006 m = 15,2 N·m</code>.",
+      "<strong>Passo 4 — Quanti chili reggono di lato (Taglio/Attrito) prima di scivolare?</strong><br><code>F_attrito = 25.326 N × 0,15 = 3.799 N</code> (cioè circa <strong>387 kg</strong> di spinta laterale!). Se spingi di più, la piastra slitta e devi mettere 2 spine temperate."
+    ]
+  },
+  perno: {
+    title: "Esercizio Svolto: Quanto regge un Perno Ø12 mm montato a Forcella?",
+    steps: [
+      "<strong>Dati del problema:</strong> Perno diametro <code>d = 12 mm</code> in acciaio C45 (<code>Rp0,2 = 450 MPa</code>), montato a <strong>forcella (2 piani di taglio)</strong> dentro una piastra spessa <code>s = 15 mm</code>. Coefficiente di sicurezza <code>CS = 3</code>.",
+      "<strong>Passo 1 — Area del perno:</strong><br><code>A = (3,14 × 12²) / 4 = 113,1 mm²</code>.",
+      "<strong>Passo 2 — Carico massimo al Taglio (effetto forbice):</strong><br>Resistenza ammissibile al taglio: <code>τ_amm = 0,58 × (450 / 3) = 87 MPa</code>.<br>Essendo a forcella (2 sezioni che lavorano insieme):<br><code>F_taglio = 87 MPa × 113,1 mm² × 2 = 19.679 N</code> (<strong>~2.000 kg</strong>).",
+      "<strong>Passo 3 — Carico massimo prima di ovalizzare il foro (Rifollamento):</strong><br>Con pressione limite <code>p_amm = 100 MPa</code>:<br><code>F_foro = 100 MPa × 12 mm × 15 mm = 18.000 N</code> (<strong>~1.835 kg</strong>).",
+      "<strong>Conclusione Pratica:</strong> Il perno regge 2.000 kg, ma il foro inizia a ovalizzarsi a <strong>1.835 kg</strong>. Quindi il carico massimo sicuro del gruppo è <strong>1.835 kg</strong>!"
+    ]
+  },
+  trazione: {
+    title: "Calcolo Svolto: Verifica a Trazione di un Tirante",
+    steps: [
+      "<strong>Problema:</strong> Un tirante tondo diametro <code>d = 16 mm</code> in acciaio S235 (<code>Rp0,2 = 235 MPa</code>) viene tirato con una forza <code>N = 20.000 N</code> (~2.000 kg). Regge con sicurezza <code>CS = 2</code>?",
+      "<strong>Passo 1 — Calcola l'Area resistente A:</strong><br><code>A = (3,14 × 16²) / 4 = 201 mm²</code>.",
+      "<strong>Passo 2 — Calcola la tensione interna σ:</strong><br><code>σ = N / A = 20.000 N / 201 mm² = 99,5 MPa</code>.",
+      "<strong>Passo 3 — Confronta con il limite ammissibile:</strong><br><code>σ_amm = Rp0,2 / CS = 235 / 2 = 117,5 MPa</code>.<br>Poiché <strong>99,5 MPa &lt; 117,5 MPa</strong>, il tirante è <strong>VERIFICATO</strong>!"
+    ]
+  },
+  punta: {
+    title: "Calcolo Svolto: Verifica Carico di Punta (Eulero) su uno Stelo",
+    steps: [
+      "<strong>Problema:</strong> Stelo in acciaio (<code>E = 210.000 MPa</code>) diametro <code>d = 25 mm</code>, lungo <code>L = 600 mm</code>, vincolato con <code>K = 0,7</code>, spinge con <code>F = 15.000 N</code>. Rischia di piegarsi a banana?",
+      "<strong>Passo 1 — Calcola il Momento d'Inerzia J del tondo:</strong><br><code>J = (π × d⁴) / 64 = (3,14 × 25⁴) / 64 = 19.175 mm⁴</code>.",
+      "<strong>Passo 2 — Calcola la lunghezza libera d'inflessione L0:</strong><br><code>L0 = K × L = 0,7 × 600 = 420 mm</code>.",
+      "<strong>Passo 3 — Formula di Eulero (Carico Critico):</strong><br><code>F_crit = (π² × E × J) / L0² = (9,87 × 210.000 × 19.175) / 420² = 225.300 N</code> (~22,9 tonnellate).",
+      "<strong>Passo 4 — Sicurezza:</strong> <code>225.300 / 15.000 = 15 volte</code> (serve almeno 2,5). Lo stelo è <strong>ASSOLUTAMENTE SICURO</strong>!"
+    ]
+  },
+  taglio: {
+    title: "Calcolo Svolto: Verifica a Taglio di 2 Spine Temperate",
+    steps: [
+      "<strong>Problema:</strong> Una piastra riceve una spinta laterale <code>T = 30.000 N</code> (~3.000 kg) bloccata da <strong>2 spine cilindriche</strong> diametro <code>d = 10 mm</code>.",
+      "<strong>Passo 1 — Area di una spina:</strong><br><code>A = (3,14 × 10²) / 4 = 78,5 mm²</code>.",
+      "<strong>Passo 2 — Area totale resistente (2 spine):</strong><br><code>A_tot = 2 × 78,5 = 157 mm²</code>.",
+      "<strong>Passo 3 — Tensione di taglio τ:</strong><br><code>τ = 30.000 N / 157 mm² = 191 MPa</code>.<br>Le spine cilindriche temperate (ISO 8734) reggono fino a ~250–300 MPa a taglio, quindi <strong>REGGONO</strong>!"
+    ]
+  },
+  flessione: {
+    title: "Calcolo Svolto: Mensola Spinta in Punta (Resistenza + Freccia)",
+    steps: [
+      "<strong>Problema:</strong> Squadra in acciaio C45 (<code>Rp0,2 = 450 MPa</code>, <code>E = 210.000 MPa</code>), larga <code>b = 80 mm</code>, spessa <code>h = 30 mm</code>, lunga a sbalzo <code>L = 100 mm</code>, spinta in punta con <code>F = 12.000 N</code>.",
+      "<strong>Passo 1 — Momento Flettente Mf:</strong><br><code>Mf = F × L = 12.000 N × 100 mm = 1.200.000 N·mm</code>.",
+      "<strong>Passo 2 — Verifica Resistenza (Wf = b·h² / 6):</strong><br><code>Wf = (80 × 30²) / 6 = 12.000 mm³</code>.<br><code>σ_f = Mf / Wf = 1.200.000 / 12.000 = 100 MPa</code> (contro <code>450/3 = 150 MPa</code> &rarr; <strong>OK, non si piega</strong>).",
+      "<strong>Passo 3 — Verifica Freccia Elastica (J = b·h³ / 12):</strong><br><code>J = (80 × 30³) / 12 = 180.000 mm⁴</code>.<br><code>f = (F × L³) / (3 × E × J) = (12.000 × 100³) / (3 × 210.000 × 180.000) = 0,105 mm</code> (si sposta di 1 decimo di millimetro!)."
+    ]
+  },
+  torsione: {
+    title: "Calcolo Svolto: Albero Motore a Torsione",
+    steps: [
+      "<strong>Problema:</strong> Un riduttore trasmette una coppia <code>Mt = 120 N·m</code> su un albero pieno diametro <code>d = 25 mm</code>. Qual è lo sforzo?",
+      "<strong>Passo 1 — Converti la coppia in N·mm:</strong><br><code>Mt = 120 × 1000 = 120.000 N·mm</code>.",
+      "<strong>Passo 2 — Modulo di resistenza a torsione Wt:</strong><br><code>Wt = 0,196 × d³ = 0,196 × 25³ = 3.062 mm³</code>.",
+      "<strong>Passo 3 — Tensione tangenziale τ_t:</strong><br><code>τ_t = Mt / Wt = 120.000 / 3.062 = 39,2 MPa</code>.<br>Su un albero in C45/42CrMo4 (limite fatica ~45–60 MPa) è <strong>VERIFICATO</strong>!"
+    ]
+  },
+  rifollamento: {
+    title: "Calcolo Svolto: Rifollamento tra Perno e Piastra",
+    steps: [
+      "<strong>Problema:</strong> Perno diametro <code>d = 20 mm</code> spinge con <code>F = 25.000 N</code> dentro il foro di una piastra spessa <code>s = 10 mm</code> (limite <code>p_amm = 100 MPa</code>).",
+      "<strong>Passo 1 — Superficie proiettata di appoggio:</strong><br><code>A_rif = d × s = 20 mm × 10 mm = 200 mm²</code>.",
+      "<strong>Passo 2 — Pressione specifica p:</strong><br><code>p = 25.000 N / 200 mm² = 125 MPa</code>.",
+      "<strong>Diagnosi:</strong> <code>125 MPa &gt; 100 MPa</code>! Il foro si ovalizzerà. <strong>Soluzione:</strong> Porta lo spessore piastra da 10 mm a <strong>15 mm</strong> (<code>25.000 / (20×15) = 83 MPa &lt; 100 MPa</code> &rarr; <strong>OK</strong>)."
+    ]
+  }
+};
+
+function openSolvedModal(key){
+  const ex = SOLVED_EXAMPLES[key];
+  if(!ex) return;
+  document.getElementById('modalTitle').innerText = ex.title;
+  document.getElementById('modalBody').innerHTML = ex.steps.map(s => `<div class="step-card">${s}</div>`).join('');
+  document.getElementById('solvedModal').classList.add('open');
+}
+function closeSolvedModal(){ document.getElementById('solvedModal').classList.remove('open'); }
+
+function openTab(id,btn){
+  document.querySelectorAll('.tab').forEach(e=>e.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(e=>e.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+  if(id==='t5') drawSandbox();
+}
+function filterTheory(){
+  const q = document.getElementById('theorySearch').value.toLowerCase();
+  document.querySelectorAll('.theory-card').forEach(c => {
+    c.style.display = c.innerText.toLowerCase().includes(q) ? 'flex' : 'none';
+  });
+}
+function setMat(){
+  const m=MATS[document.getElementById('matSel').value];
+  if(m){ document.getElementById('m_rp').value=m[0]; document.getElementById('m_rm').value=m[1]; document.getElementById('m_e').value=m[2]; document.getElementById('m_p').value=m[3]; calcAll(); }
+}
+
+function calcEasy(){
+  const d = +document.getElementById('ez_v').value || 6;
+  const rp_v = +document.getElementById('ez_cl').value || 900;
+  const n = Math.max(1, +document.getElementById('ez_n').value || 1);
+  const mu = +document.getElementById('ez_mu').value || 0.15;
+
+  const As = AS[d];
+  const Fv_1 = 0.70 * rp_v * As;
+  const Fv_tot = Fv_1 * n;
+  const Ms = (0.20 * Fv_1 * d) / 1000;
+  const F_attr = Fv_tot * mu;
+
+  document.getElementById('ez_kpi_traz').innerText = `${Math.round(Fv_tot/9.81).toLocaleString()} kg`;
+  document.getElementById('ez_kpi_attr').innerText = `${Math.round(F_attr/9.81).toLocaleString()} kg`;
+  document.getElementById('ez_kpi_ms').innerText   = `${Ms.toFixed(1)} N·m`;
+
+  document.getElementById('ez_viti_out').innerText =
+    `RISULTATO PER ${n} VIT${n>1?'I':'E'} M${d} (Area nocciolo As = ${As} mm²):
+` +
+    `• Ogni vite tirata bene stringe con : ${Fv_1.toFixed(0)} N (${Math.round(Fv_1/9.81)} kg)
+` +
+    `• Tutte e ${n} insieme schiacciano con : ${Fv_tot.toFixed(0)} N (${Math.round(Fv_tot/9.81)} kg)
+` +
+    `• Tenuta allo scorrimento laterale : ${F_attr.toFixed(0)} N (${Math.round(F_attr/9.81)} kg) per solo attrito
+` +
+    `• Imposta la chiave dinamometrica a : ${Ms.toFixed(1)} N·m`;
+
+  // Perno facile
+  const dp = Math.max(1, +document.getElementById('ez_dp').value || 12);
+  const mont = +document.getElementById('ez_mont').value || 2;
+  const sp = Math.max(1, +document.getElementById('ez_sp').value || 15);
+  const np = Math.max(1, +document.getElementById('ez_np').value || 1);
+  const rp_mat = +document.getElementById('m_rp').value || 450;
+  const p_amm = +document.getElementById('m_p').value || 100;
+
+  const A_p = (Math.PI * dp * dp) / 4;
+  const tau_amm = 0.58 * (rp_mat / 3);
+  const F_taglio_max = tau_amm * A_p * mont * np;
+  const F_rif_max = p_amm * dp * sp * np;
+  const F_sicuro = Math.min(F_taglio_max, F_rif_max);
+
+  document.getElementById('ez_kpi_taglio').innerText = `${Math.round(F_taglio_max/9.81).toLocaleString()} kg`;
+  document.getElementById('ez_kpi_rif').innerText    = `${Math.round(F_rif_max/9.81).toLocaleString()} kg`;
+  document.getElementById('ez_kpi_min').innerText    = `${Math.round(F_sicuro/9.81).toLocaleString()} kg`;
+
+  document.getElementById('ez_perno_out').innerText =
+    `RISULTATO PER ${np} PERN${np>1?'I':'O'} Ø${dp} mm (${mont===2?'A Forcella':'A Sbalzo'}):
+` +
+    `• Prima di tranciarsi regge : ${F_taglio_max.toFixed(0)} N (${Math.round(F_taglio_max/9.81)} kg)
+` +
+    `• Prima di ovalizzare il foro: ${F_rif_max.toFixed(0)} N (${Math.round(F_rif_max/9.81)} kg) su piastra s=${sp}mm
+` +
+    `• LIMITE REALE DEL GRUPPO   : ${F_sicuro.toFixed(0)} N (${Math.round(F_sicuro/9.81)} kg) -> comandato ` +
+    (F_rif_max < F_taglio_max ? `dal FORO (aumenta spessore s!)` : `dal PERNO (aumenta Ød!)`);
+}
+
+function calcCJ(){
+  const rp=+document.getElementById('m_rp').value, E=+document.getElementById('m_e').value;
+  const b=+document.getElementById('cj_b').value, F=+document.getElementById('cj_F').value;
+  const s1=+document.getElementById('cj_s1').value, s2=+document.getElementById('cj_s2').value;
+  const Ltot=+document.getElementById('cj_Ltot').value, Lov=+document.getElementById('cj_Lov').value;
+  const dg=+document.getElementById('cj_vg').value, ng=+document.getElementById('cj_ng').value, passo=+document.getElementById('cj_passo').value;
+  const a=+document.getElementById('cj_a').value, dm=+document.getElementById('cj_vm').value, hm=+document.getElementById('cj_hm').value;
+
+  const Llib = Math.max(1, Ltot - Lov);
+  const Ftraz_tot = (F * Llib) / Math.max(1, a);
+  const Ftraz_sing = Ftraz_tot / Math.max(1, ng);
+  const Rfulcro = F + Ftraz_tot;
+  const Fvg = 0.7 * 900 * AS[dg];
+  const sig2 = (F * (Llib + a)) / ((b * s2 * s2) / 6);
+  const sig1 = (F * Ltot) / ((b * s1 * s1) / 6);
+  const ftot = (F * Math.pow(Lov,3))/(3*E*(b*Math.pow(s1,3)/12)) + (F * Math.pow(Llib,3))/(3*E*(b*Math.pow(s2,3)/12));
+  const Ftm = (F * Ltot) / (Math.max(1, hm) * 2);
+  const Fvm = 0.7 * 900 * AS[dm];
+
+  let out = `1. GIUNTO CENTRALE (Viti M${dg} dal basso):
+`;
+  out += `• Moltiplica leva (L_libero/a): ${(Llib/a).toFixed(2)}x -> Trazione singola vite = ${Ftraz_sing.toFixed(0)} N (Precarico Fv = ${Fvg.toFixed(0)} N)
+`;
+  out += `• Reazione fulcro spigolo   : R = ${Rfulcro.toFixed(0)} N | Coppia serraggio M${dg} = ${(0.2*Fvg*dg/1000).toFixed(1)} N·m
+`;
+  out += (Fvg/Ftraz_sing < 1.25) ? `  [ERRORE] IL GIUNTO SI APRE! Aumenta Ø vite o distanza 'a'.
+` : `  [OK] Giunto chiuso (margine ${(Fvg/Ftraz_sing).toFixed(1)}x).
+`;
+  if(passo - 1.65*dg < 2) out += `  [!] Interasse ${passo} mm stretto per teste viti M${dg}!
+`;
+  out += `
+2. PIASTRE (Ammissibile Rp0,2/3 = ${(rp/3).toFixed(0)} MPa):
+`;
+  out += `• Prolunga s2=${s2}mm: σ = ${sig2.toFixed(1)} MPa | Staffa s1=${s1}mm: σ = ${sig1.toFixed(1)} MPa
+`;
+  out += `• Freccia elastica totale in punta: f = ${ftot.toFixed(2)} mm
+`;
+  out += `
+3. VITI A PARETE (2x M${dm}, braccio h_m=${hm}mm):
+`;
+  out += `• Trazione singola vite = ${Ftm.toFixed(0)} N (Precarico Fv = ${Fvm.toFixed(0)} N) -> ` + (Fvm/Ftm >= 1.25 ? `[OK]` : `[ERRORE STRAPPO]`);
+
+  document.getElementById('cj_out').innerText = out;
+  document.getElementById('cj_svg').innerHTML = `<svg width="380" height="125" viewBox="0 0 380 125">
+    <rect x="10" y="10" width="16" height="105" fill="#475569"/>
+    <polygon points="26,24 44,24 44,50 150,50 150,68 26,68" fill="#0284c7" fill-opacity="0.35" stroke="#38bdf8" stroke-width="2"/>
+    <rect x="65" y="68" width="225" height="18" fill="#334155" stroke="#94a3b8" stroke-width="2"/>
+    <rect x="102" y="55" width="8" height="36" fill="#e2e8f0"/><rect x="97" y="86" width="18" height="6" fill="#fff"/>
+    <circle cx="150" cy="68" r="4.5" fill="#f59e0b"/>
+    <text x="158" y="42" fill="#fcd34d" font-size="10" font-weight="bold">FULCRO (R=${Rfulcro.toFixed(0)}N)</text>
+    <line x1="282" y1="22" x2="282" y2="65" stroke="#ef4444" stroke-width="3"/><polygon points="282,68 277,59 287,59" fill="#ef4444"/>
+    <text x="290" y="42" fill="#fca5a5" font-size="11" font-weight="bold">F=${F}N</text>
+    <text x="72" y="112" fill="#86efac" font-size="10">Viti M${dg} tirano ${Ftraz_tot.toFixed(0)} N tot (braccio a=${a}mm)</text>
+  </svg>`;
+}
+
+function calcJ(){
+  const d=+document.getElementById('j_v').value, rp=+document.getElementById('j_cl').value, nv=+document.getElementById('j_nv').value, p=+document.getElementById('j_p').value;
+  const Ft=+document.getElementById('j_ft').value, h=+document.getElementById('j_h').value, Fa=+document.getElementById('j_fa').value;
+  const nsp=+document.getElementById('j_nsp').value, dsp=+document.getElementById('j_dsp').value;
+  const Fv = 0.7 * rp * AS[d];
+  const Ftraz = (Fa/nv) + (Ft*h)/(p * Math.max(1, nv/2));
+  const Fattr = 0.15 * Math.max(0, Fv*nv - Fa);
+  let out = `• Precarico singola vite Fv = ${(Fv/1000).toFixed(2)} kN | Coppia = ${(0.2*Fv*d/1000).toFixed(0)} N·m
+`;
+  out += `• Trazione max vite (Assiale + Ribaltamento) = ${(Ftraz/1000).toFixed(2)} kN -> ` + (Fv/Ftraz>=1.2 ? `[OK]` : `[ERRORE APERTURA]`) + `
+`;
+  out += `• Taglio Ft = ${(Ft/1000).toFixed(1)} kN | Tenuta attrito = ${(Fattr/1000).toFixed(1)} kN
+`;
+  if(nsp>0) out += `• Taglio sulle ${nsp} spine Ø${dsp}: τ = ${(Ft/(nsp*Math.PI*dsp*dsp/4)).toFixed(1)} MPa`;
+  document.getElementById('j_out').innerText = out;
+  document.getElementById('j_svg').innerHTML = `<svg width="380" height="125" viewBox="0 0 380 125">
+    <rect x="80" y="38" width="220" height="24" fill="#38bdf8" fill-opacity="0.3" stroke="#38bdf8" stroke-width="1.5"/>
+    <rect x="80" y="62" width="220" height="26" fill="#475569" stroke="#94a3b8" stroke-width="1.5"/>
+    <rect x="125" y="28" width="12" height="68" fill="#e2e8f0"/><rect x="120" y="22" width="22" height="7" fill="#fff"/>
+    <rect x="240" y="44" width="10" height="36" fill="#f59e0b"/>
+    <line x1="25" y1="50" x2="76" y2="50" stroke="#ef4444" stroke-width="3"/><polygon points="80,50 71,45 71,55" fill="#ef4444"/>
+    <text x="15" y="35" fill="#fca5a5" font-size="10.5" font-weight="bold">Taglio Ft=${Ft}N</text>
+    <line x1="190" y1="38" x2="190" y2="10" stroke="#f97316" stroke-width="3"/><polygon points="190,6 185,15 195,15" fill="#f97316"/>
+    <text x="200" y="22" fill="#fdba74" font-size="10.5" font-weight="bold">Trazione Fa=${Fa}N</text>
+    <text x="190" y="108" fill="#86efac" font-size="10" text-anchor="middle">${nv}x M${d} (Attrito) + ${nsp} Spine Ø${dsp} (Taglio)</text>
+  </svg>`;
+}
+
+function calcP(){
+  const rp=+document.getElementById('m_rp').value, E=+document.getElementById('m_e').value;
+  const sez=document.getElementById('p_sez').value, F=+document.getElementById('p_F').value, L=+document.getElementById('p_L').value;
+  const B=+document.getElementById('p_B').value, H=+document.getElementById('p_H').value, s=+document.getElementById('p_s').value;
+  let J = sez==='piena' ? (B*Math.pow(H,3))/12 : (B*Math.pow(H,3) - Math.max(0,B-2*s)*Math.pow(Math.max(0,H-2*s),3))/12;
+  let Wf = sez==='piena' ? (B*H*H)/6 : (2*J)/H;
+  const sig = (F*L)/Wf, f = (F*Math.pow(L,3))/(3*E*J);
+  document.getElementById('p_out').innerText = `• Inerzia J = ${(J/10000).toFixed(2)} cm⁴ | Modulo Wf = ${(Wf/1000).toFixed(2)} cm³
+• Tensione σ = ${sig.toFixed(1)} MPa (Ammissibile CS=3: ${(rp/3).toFixed(0)} MPa)
+• Freccia elastica in punta f = ${f.toFixed(3)} mm`;
+  const secSvg = sez==='tubo'
+    ? `<rect x="295" y="25" width="44" height="65" fill="none" stroke="#38bdf8" stroke-width="5"/><text x="317" y="106" fill="#94a3b8" font-size="10" text-anchor="middle">${B}×${H}×${s}</text>`
+    : `<rect x="295" y="25" width="44" height="65" fill="#38bdf8" fill-opacity="0.35" stroke="#38bdf8" stroke-width="2"/><text x="317" y="106" fill="#94a3b8" font-size="10" text-anchor="middle">${B}×${H}</text>`;
+  document.getElementById('p_svg').innerHTML = `<svg width="380" height="120" viewBox="0 0 380 120">
+    <rect x="20" y="20" width="18" height="80" fill="#475569"/>
+    <rect x="38" y="48" width="200" height="22" fill="#38bdf8" fill-opacity="0.3" stroke="#38bdf8" stroke-width="2"/>
+    <path d="M 38 59 Q 140 62 238 80" fill="none" stroke="#f59e0b" stroke-dasharray="4,3" stroke-width="2"/>
+    <line x1="232" y1="12" x2="232" y2="44" stroke="#ef4444" stroke-width="3"/><polygon points="232,48 227,39 237,39" fill="#ef4444"/>
+    <text x="150" y="28" fill="#fca5a5" font-size="11" font-weight="bold">F = ${F} N</text>
+    <text x="125" y="102" fill="#94a3b8" font-size="10.5">Sbalzo L = ${L} mm</text>
+    ${secSvg}
+  </svg>`;
+}
+
+function calcPC(){
+  const pamm=+document.getElementById('m_p').value;
+  const Fp=+document.getElementById('pc_Fp').value, dp=+document.getElementById('pc_dp').value, sp=+document.getElementById('pc_sp').value;
+  const D=+document.getElementById('pc_D').value, d=+document.getElementById('pc_d').value, P=+document.getElementById('pc_P').value, L=+document.getElementById('pc_L').value;
+  const tau = Fp / (2 * Math.PI * dp * dp / 4), prif = Fp / (dp * sp);
+  const Fsp = (P * 0.1) * (Math.PI * D * D / 4) * 0.88;
+  const Fcrit = (Math.PI*Math.PI * 210000 * (Math.PI * Math.pow(d,4)/64)) / Math.pow(0.7*L, 2);
+  document.getElementById('pc_out').innerText = `PERNO (Doppio taglio a forcella):
+• Taglio τ = ${tau.toFixed(1)} MPa | Rifollamento p = ${prif.toFixed(1)} MPa (Limite ${pamm} MPa)
+
+CILINDRO:
+• Spinta reale = ${(Fsp/1000).toFixed(2)} kN (${Math.round(Fsp/9.81)} kg)
+• Carico critico Eulero = ${(Fcrit/1000).toFixed(1)} kN (Sicurezza = ${(Fcrit/Fsp).toFixed(1)})`;
+  document.getElementById('pc_svg').innerHTML = `<svg width="380" height="120" viewBox="0 0 380 120">
+    <rect x="20" y="25" width="75" height="22" fill="#475569"/><rect x="20" y="73" width="75" height="22" fill="#475569"/>
+    <rect x="55" y="50" width="85" height="20" fill="#38bdf8" fill-opacity="0.35" stroke="#38bdf8"/>
+    <rect x="70" y="18" width="14" height="84" fill="#f59e0b"/>
+    <text x="77" y="114" fill="#fcd34d" font-size="9.5" text-anchor="middle">Perno Ø${dp}</text>
+    <rect x="195" y="30" width="80" height="55" fill="#334155" stroke="#38bdf8" stroke-width="2"/>
+    <rect x="225" y="51" width="110" height="13" fill="#cbd5e1"/>
+    <line x1="338" y1="57" x2="368" y2="57" stroke="#22c55e" stroke-width="3"/><polygon points="372,57 363,52 363,62" fill="#22c55e"/>
+    <text x="275" y="114" fill="#86efac" font-size="9.5" text-anchor="middle">Cilindro Ø${D} / Stelo Ø${d}</text>
+  </svg>`;
+}
+
+// SANDBOX
+let blocks = [], supports = [], bolts = [], dragTarget = null, dragOffset = {x:0, y:0};
+function resetSandbox(){
+  blocks = [
+    { id: 1, x: 80,  y: 130, w: 220, h: 36, label: "Blocco 1", color: "#0284c7" },
+    { id: 2, x: 200, y: 166, w: 340, h: 36, label: "Blocco 2", color: "#475569" }
+  ];
+  supports = [{ x: 64, y: 115, w: 16, h: 66, label: "Vincolo" }];
+  bolts = [{ x: 245, y: 148, label: "Vite" }];
+  drawSandbox(); solveSandbox();
+}
+function addBlock(){ const id = blocks.length + 1; blocks.push({ id, x: 160 + id*20, y: 220, w: 200, h: 36, label: "Blocco " + id, color: "#0ea5e9" }); drawSandbox(); solveSandbox(); }
+function addSupport(){ supports.push({ x: 64, y: 210, w: 16, h: 60, label: "Vincolo" }); drawSandbox(); solveSandbox(); }
+function addBolt(){ bolts.push({ x: 280, y: 166, label: "Vite" }); drawSandbox(); solveSandbox(); }
+function drawSandbox(){
+  const cvs = document.getElementById('cadCanvas'); if(!cvs) return;
+  const ctx = cvs.getContext('2d'); ctx.clearRect(0, 0, cvs.width, cvs.height);
+  ctx.strokeStyle = "#1e293b"; ctx.lineWidth = 1;
+  for(let gx=0; gx<cvs.width; gx+=20){ ctx.beginPath(); ctx.moveTo(gx,0); ctx.lineTo(gx,cvs.height); ctx.stroke(); }
+  for(let gy=0; gy<cvs.height; gy+=20){ ctx.beginPath(); ctx.moveTo(0,gy); ctx.lineTo(cvs.width,gy); ctx.stroke(); }
+  supports.forEach(s => { ctx.fillStyle = "#64748b"; ctx.fillRect(s.x, s.y, s.w, s.h); ctx.strokeStyle = "#f8fafc"; ctx.strokeRect(s.x, s.y, s.w, s.h); });
+  let rightmostBlock = null;
+  blocks.forEach(b => {
+    ctx.fillStyle = b.color + "66"; ctx.fillRect(b.x, b.y, b.w, b.h);
+    ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 2; ctx.strokeRect(b.x, b.y, b.w, b.h);
+    ctx.fillStyle = "#f8fafc"; ctx.font = "bold 11px Segoe UI"; ctx.fillText(`${b.label} (${b.w}×${b.h})`, b.x + 8, b.y + 22);
+    if(!rightmostBlock || (b.x + b.w) > (rightmostBlock.x + rightmostBlock.w)) rightmostBlock = b;
+  });
+  bolts.forEach(bt => { ctx.fillStyle = "#f59e0b"; ctx.fillRect(bt.x - 6, bt.y - 24, 12, 48); ctx.fillStyle = "#fff"; ctx.fillRect(bt.x - 10, bt.y - 28, 20, 5); ctx.fillRect(bt.x - 10, bt.y + 23, 20, 5); });
+  if(rightmostBlock){
+    const fx = rightmostBlock.x + rightmostBlock.w - 10, fy = rightmostBlock.y, Fval = document.getElementById('sb_F').value;
+    ctx.strokeStyle = "#ef4444"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(fx, fy - 45); ctx.lineTo(fx, fy - 4); ctx.stroke();
+    ctx.fillStyle = "#ef4444"; ctx.beginPath(); ctx.moveTo(fx, fy); ctx.lineTo(fx - 6, fy - 10); ctx.lineTo(fx + 6, fy - 10); ctx.fill();
+    ctx.fillStyle = "#fca5a5"; ctx.font = "bold 12px Segoe UI"; ctx.fillText(`F = ${Fval} N`, fx - 35, fy - 52);
+  }
+}
+function solveSandbox(){
+  const F = +document.getElementById('sb_F').value || 0, d = +document.getElementById('sb_vite').value || 6, b_prof = +document.getElementById('sb_b').value || 40;
+  const rp = +document.getElementById('m_rp').value || 450, E = +document.getElementById('m_e').value || 210000;
+  if(supports.length === 0 || blocks.length === 0){ document.getElementById('sb_out').innerText = "[ERRORE] Aggiungi un vincolo fisso!"; return; }
+  const suppX = Math.max(...supports.map(s => s.x + s.w));
+  let rightmost = blocks[0]; blocks.forEach(bl => { if(bl.x + bl.w > rightmost.x + rightmost.w) rightmost = bl; });
+  const loadX = rightmost.x + rightmost.w - 10, L_tot = Math.max(10, loadX - suppX);
+  const H = rightmost.h, Wf = (b_prof * H * H) / 6, J = (b_prof * Math.pow(H, 3)) / 12;
+  const sig = (F * L_tot) / Wf, freccia = (F * Math.pow(L_tot, 3)) / (3 * E * J);
+  let out = `Sbalzo L_tot = ${L_tot.toFixed(0)} mm | σ = ${sig.toFixed(1)} MPa | Freccia f = ${freccia.toFixed(2)} mm
+`;
+  if(blocks.length >= 2 && bolts.length > 0){
+    const overlapEnd = Math.min(blocks[0].x + blocks[0].w, blocks[1].x + blocks[1].w);
+    const L_lib = Math.max(5, loadX - overlapEnd), a = Math.max(5, Math.abs(overlapEnd - bolts[0].x));
+    const F_traz = (F * L_lib) / a, Fv_disp = bolts.length * 0.7 * 900 * AS[d];
+    out += `Viti (${bolts.length}x M${d}): Trazione leva = ${F_traz.toFixed(0)} N | Precarico = ${Fv_disp.toFixed(0)} N -> ` + (Fv_disp/F_traz >= 1.25 ? "[OK]" : "[SI APRONO!]");
+  }
+  document.getElementById('sb_out').innerText = out;
+}
+window.addEventListener('DOMContentLoaded', () => {
+  const cvs = document.getElementById('cadCanvas');
+  cvs.addEventListener('mousedown', e => {
+    const r = cvs.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
+    for(let bt of bolts){ if(Math.abs(mx - bt.x) < 16 && Math.abs(my - bt.y) < 30){ dragTarget = bt; dragOffset = {x: mx - bt.x, y: my - bt.y}; return; } }
+    for(let s of supports){ if(mx >= s.x && mx <= s.x+s.w && my >= s.y && my <= s.y+s.h){ dragTarget = s; dragOffset = {x: mx - s.x, y: my - s.y}; return; } }
+    for(let i = blocks.length - 1; i >= 0; i--){ let b = blocks[i]; if(mx >= b.x && mx <= b.x+b.w && my >= b.y && my <= b.y+b.h){ dragTarget = b; dragOffset = {x: mx - b.x, y: my - b.y}; return; } }
+  });
+  cvs.addEventListener('mousemove', e => {
+    if(!dragTarget) return; const r = cvs.getBoundingClientRect();
+    dragTarget.x = Math.round((e.clientX - r.left - dragOffset.x) / 5) * 5;
+    dragTarget.y = Math.round((e.clientY - r.top - dragOffset.y) / 5) * 5;
+    drawSandbox(); solveSandbox();
+  });
+  window.addEventListener('mouseup', () => { dragTarget = null; });
+  resetSandbox();
+});
+
+function calcAll(){ calcEasy(); calcCJ(); calcJ(); calcP(); calcPC(); solveSandbox(); }
+calcAll();
+</script>
+</body>
+</html>
