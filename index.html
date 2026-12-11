@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Suite Dimensionamento Meccanico — Ufficio Tecnico (v12.0)</title>
+<title>Suite Dimensionamento Meccanico — Ufficio Tecnico (v13.0)</title>
 <style>
   :root { --bg:#0f172a; --panel:#1e293b; --light:#334155; --border:#475569; --text:#f8fafc; --muted:#94a3b8; --acc:#38bdf8; --ok:#22c55e; --warn:#f59e0b; --err:#ef4444; }
   * { box-sizing:border-box; font-family:'Segoe UI',Arial,sans-serif; }
@@ -82,13 +82,15 @@
 </head>
 <body>
 <header>
-  <h1>SUITE DIMENSIONAMENTO MECCANICO — UFFICIO TECNICO (v12.0)</h1>
-  <span style="color:#94a3b8;font-size:0.85rem;">Sollecitazioni Composte, Guida Vincoli & FEM, Calcoli Facili & Kit Colloquio • N, mm, MPa</span>
+  <h1>SUITE DIMENSIONAMENTO MECCANICO — UFFICIO TECNICO (v13.0)</h1>
+  <span style="color:#94a3b8;font-size:0.85rem;">Sollecitazioni Composte, Guida Vincoli & FEM, Standard Officina, Saldature & Kit Colloquio • N, mm, MPa</span>
 </header>
 <nav>
   <button class="active" onclick="openTab('t_easy',this)" style="color:#86efac;">★ Calcoli Facili (Viti & Perni)</button>
   <button onclick="openTab('t_comp',this)" style="color:#38bdf8;">⚡ Più Forze Insieme (Von Mises)</button>
   <button onclick="openTab('t_vincoli',this)" style="color:#f59e0b;">⚓ Guida Vincoli & FEM</button>
+  <button onclick="openTab('t_std',this)" style="color:#a7f3d0;">🛠️ Standard Officina</button>
+  <button onclick="openTab('t_sald',this)" style="color:#fda4af;">🔥 Saldature & Simboli</button>
   <button onclick="openTab('t0',this)">0. Atlante + Calcoli Svolti</button>
   <button onclick="openTab('t_teoria',this)" style="color:#fcd34d;">📘 Definizioni & Colloquio</button>
   <button onclick="openTab('t1',this)">1. Mensola a L + Giunto</button>
@@ -302,20 +304,14 @@
         <h2>Schema Scomposizione Forze & Risultato Passo-Passo</h2>
         <div class="svg-box">
           <svg width="420" height="150" viewBox="0 0 420 150">
-            <!-- Incastro a sinistra -->
             <rect x="20" y="25" width="18" height="100" fill="#475569"/>
-            <!-- Trave -->
             <rect x="38" y="60" width="240" height="30" fill="#0284c7" fill-opacity="0.35" stroke="#38bdf8" stroke-width="2"/>
-            <!-- Sezione critica evidenziata -->
             <line x1="42" y1="52" x2="42" y2="98" stroke="#f59e0b" stroke-width="3" stroke-dasharray="4,2"/>
             <text x="65" y="45" fill="#fcd34d" font-size="9.5" font-weight="bold">Sezione Critica (Incastro)</text>
-            <!-- Forza Assiale N -->
             <line x1="278" y1="75" x2="345" y2="75" stroke="#22c55e" stroke-width="3"/><polygon points="350,75 340,70 340,80" fill="#22c55e"/>
             <text x="315" y="65" fill="#86efac" font-size="10.5" font-weight="bold" text-anchor="middle">N (Assiale)</text>
-            <!-- Forza Taglio T -->
             <line x1="270" y1="15" x2="270" y2="56" stroke="#ef4444" stroke-width="3"/><polygon points="270,60 265,51 275,51" fill="#ef4444"/>
             <text x="270" y="12" fill="#fca5a5" font-size="10.5" font-weight="bold" text-anchor="middle">T (Taglio + Flessione T·L)</text>
-            <!-- Coppia Mt -->
             <path d="M 290 95 A 16 16 0 1 1 290 128" fill="none" stroke="#a855f7" stroke-width="2.5"/><polygon points="290,131 285,123 294,124" fill="#a855f7"/>
             <text x="335" y="116" fill="#d8b4fe" font-size="10" font-weight="bold">Mt (Torsione)</text>
             <text x="160" y="138" fill="#94a3b8" font-size="10" text-anchor="middle">Braccio L → genera Mf = T × L</text>
@@ -338,14 +334,12 @@
       <h2>1. I 4 Vincoli Fondamentali: Cosa Bloccano, Dove Metterli e Come Impostarli</h2>
       <div class="svg-box">
         <svg width="760" height="145" viewBox="0 0 760 145">
-          <!-- 1. Incastro -->
           <rect x="30" y="25" width="14" height="55" fill="#64748b"/>
           <rect x="44" y="44" width="85" height="16" fill="#0284c7" fill-opacity="0.45" stroke="#38bdf8" stroke-width="2"/>
           <text x="80" y="98" fill="#38bdf8" font-size="11" font-weight="bold" text-anchor="middle">1. INCASTRO (0 GDL)</text>
           <text x="80" y="113" fill="#cbd5e1" font-size="9.5" text-anchor="middle">Blocca X, Y e Rotazione</text>
           <text x="80" y="126" fill="#94a3b8" font-size="9" text-anchor="middle">Saldatura / Dal pieno</text>
 
-          <!-- 2. Cerniera -->
           <polygon points="270,48 254,75 286,75" fill="#f59e0b"/>
           <circle cx="270" cy="48" r="5" fill="#fff"/>
           <line x1="225" y1="48" x2="315" y2="48" stroke="#38bdf8" stroke-width="4"/>
@@ -353,7 +347,6 @@
           <text x="270" y="113" fill="#cbd5e1" font-size="9.5" text-anchor="middle">Blocca X, Y • Ruota libero</text>
           <text x="270" y="126" fill="#94a3b8" font-size="9" text-anchor="middle">Perno / Cuscinetto fisso</text>
 
-          <!-- 3. Carrello -->
           <polygon points="465,48 450,70 480,70" fill="#22c55e"/>
           <circle cx="456" cy="75" r="4" fill="#cbd5e1"/><circle cx="474" cy="75" r="4" fill="#cbd5e1"/>
           <line x1="420" y1="48" x2="510" y2="48" stroke="#38bdf8" stroke-width="4"/>
@@ -361,7 +354,6 @@
           <text x="465" y="113" fill="#cbd5e1" font-size="9.5" text-anchor="middle">Blocca solo Y • Scorre in X</text>
           <text x="465" y="126" fill="#94a3b8" font-size="9" text-anchor="middle">Guida lineare / Cuscinetto libero</text>
 
-          <!-- 4. Battuta unilaterale -->
           <rect x="615" y="25" width="14" height="55" fill="#64748b"/>
           <rect x="629" y="38" width="75" height="28" fill="#0284c7" fill-opacity="0.45" stroke="#38bdf8" stroke-width="2"/>
           <line x1="728" y1="52" x2="706" y2="52" stroke="#ef4444" stroke-width="3"/><polygon points="703,52 711,48 711,56" fill="#ef4444"/>
@@ -403,6 +395,244 @@
           2. <strong>Non vincolare troppo vicino alla zona che vuoi misurare:</strong> I vincoli creano picchi di tensione artificiali nelle immediate vicinanze (principio di De Saint-Venant). Vincola il pezzo nei suoi veri punti di fissaggio al telaio.<br>
           3. <strong>Controlla la deformata amplificata:</strong> Prima di leggere i colori delle tensioni (MPa), guarda l'animazione di come si muove il pezzo: se si piega in modo innaturale o attraversa un altro pezzo, hai sbagliato un vincolo o un contatto!<br>
           4. <strong>Confronta sempre con un calcolo a mano:</strong> Fai una stima rapida con le schede di questa suite (es. <code>σ = Mf / Wf</code>): se il FEM dà un numero 10 volte diverso, c'è un errore di unità (N vs kN) o di vincolo.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- TAB STANDARD OFFICINA: QUOTE PRATICHE CAD/OFFICINA (VITI, SPINE, ECC.)  -->
+  <!-- ======================================================================= -->
+  <div id="t_std" class="tab">
+    <div style="margin-bottom:12px; color:#cbd5e1; font-size:0.92rem;">
+      <strong>Prontuario Rapido d'Officina & CAD:</strong> Tutte le quote standard che servono mentre modelli al CAD o controlli un disegno per evitare collisioni tra chiavi, teste viti, spine e linguette.
+    </div>
+
+    <div class="grid-2">
+      <!-- 1. TABELLA VITI A BRUGOLA TCEI (UNI 5931 / ISO 4762) + FORI PASSANTI + LAMATURE -->
+      <div class="card" style="border-color:#22c55e;">
+        <h2 style="color:#86efac;">1. Viti a Brugola (TCEI ISO 4762), Fori Passanti & Lamature</h2>
+        <div class="soll-desc">
+          <strong>Regola pratica CAD:</strong> Prevedi sempre almeno <strong>1,5 – 2 mm di gioco</strong> attorno al diametro testa <code>dk</code> per far entrare la bussola/chiave senza strisciare sulle pareti. Profondità filettatura utile minima: <code>1,2×d</code> su acciaio, <code>1,5×d</code> su ghisa, <code>2×d</code> su alluminio.
+        </div>
+        <table class="th-table">
+          <thead>
+            <tr>
+              <th>Vite</th>
+              <th>Passo [mm]</th>
+              <th>Pre-foro Maschio</th>
+              <th>Foro Passante (Medio)</th>
+              <th>Testa Ø dk × Hk [mm]</th>
+              <th>Lamatura Ø D × Prof. [mm]</th>
+              <th>Chiave Brugola [mm]</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>M4</strong></td><td>0,7</td><td>Ø 3,3</td><td>Ø 4,5</td><td>7,0 × 4,0</td><td>Ø 8,0 × 4,4</td><td>3</td></tr>
+            <tr><td><strong>M5</strong></td><td>0,8</td><td>Ø 4,2</td><td>Ø 5,5</td><td>8,5 × 5,0</td><td>Ø 10,0 × 5,4</td><td>4</td></tr>
+            <tr><td><strong>M6</strong></td><td>1,0</td><td>Ø 5,0</td><td>Ø 6,6</td><td>10,0 × 6,0</td><td>Ø 11,0 × 6,4</td><td>5</td></tr>
+            <tr><td><strong>M8</strong></td><td>1,25</td><td>Ø 6,8</td><td>Ø 9,0</td><td>13,0 × 8,0</td><td>Ø 15,0 × 8,4</td><td>6</td></tr>
+            <tr><td><strong>M10</strong></td><td>1,5</td><td>Ø 8,5</td><td>Ø 11,0</td><td>16,0 × 10,0</td><td>Ø 18,0 × 10,4</td><td>8</td></tr>
+            <tr><td><strong>M12</strong></td><td>1,75</td><td>Ø 10,2</td><td>Ø 13,5</td><td>18,0 × 12,0</td><td>Ø 20,0 × 12,4</td><td>10</td></tr>
+            <tr><td><strong>M16</strong></td><td>2,0</td><td>Ø 14,0</td><td>Ø 17,5</td><td>24,0 × 16,0</td><td>Ø 26,0 × 16,4</td><td>14</td></tr>
+            <tr><td><strong>M20</strong></td><td>2,5</td><td>Ø 17,5</td><td>Ø 22,0</td><td>30,0 × 20,0</td><td>Ø 33,0 × 20,4</td><td>17</td></tr>
+          </tbody>
+        </table>
+        <div class="soll-esempio">
+          <strong>Formula rapida pre-foro maschiatura:</strong> <code>Ø_preforo = d - passo</code> (es. M8 passo 1,25 &rarr; 8 - 1,25 = Ø 6,75 &rarr; punta standard Ø 6,8 mm).
+        </div>
+      </div>
+
+      <!-- 2. SPINE CILINDRICHE (ISO 8734) & LINGUETTE (UNI 6604) -->
+      <div class="card" style="border-color:#38bdf8;">
+        <h2>2. Spine Cilindriche Temperate & Linguette Parallele (UNI 6604)</h2>
+        <div class="soll-desc">
+          <strong>Montaggio Spine (ISO 8734):</strong> Su accoppiamenti smontabili si fa foro <strong>H7</strong> su un pezzo (es. piastra mobile, entra a mano con leggero gioco) e foro <strong>m6 / n6</strong> sull'altro (base fissa, piantata con interferenza). Se il foro è cieco, prevedi sempre un forellino di sfiato aria!
+        </div>
+        <table class="th-table">
+          <thead>
+            <tr>
+              <th>Diametro Albero d [mm]</th>
+              <th>Linguetta b × h [mm]</th>
+              <th>Cava Albero t1 [mm]</th>
+              <th>Cava Mozzo t2 [mm]</th>
+              <th>Seeger Albero UNI 7435 (Gola d2 × m)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Ø 10 – 12</strong></td><td>4 × 4</td><td>2,5</td><td>1,8</td><td>Ø12 &rarr; 11,5 × 1,10</td></tr>
+            <tr><td><strong>Ø 12 – 17</strong></td><td>5 × 5</td><td>3,0</td><td>2,3</td><td>Ø15 &rarr; 14,3 × 1,10</td></tr>
+            <tr><td><strong>Ø 17 – 22</strong></td><td>6 × 6</td><td>3,5</td><td>2,8</td><td>Ø20 &rarr; 19,0 × 1,30</td></tr>
+            <tr><td><strong>Ø 22 – 30</strong></td><td>8 × 7</td><td>4,0</td><td>3,3</td><td>Ø25 &rarr; 23,9 × 1,30</td></tr>
+            <tr><td><strong>Ø 30 – 38</strong></td><td>10 × 8</td><td>5,0</td><td>3,3</td><td>Ø30 &rarr; 28,6 × 1,60</td></tr>
+            <tr><td><strong>Ø 38 – 44</strong></td><td>12 × 8</td><td>5,0</td><td>3,3</td><td>Ø40 &rarr; 37,5 × 1,85</td></tr>
+            <tr><td><strong>Ø 44 – 50</strong></td><td>14 × 9</td><td>5,5</td><td>3,8</td><td>Ø50 &rarr; 47,0 × 2,15</td></tr>
+          </tbody>
+        </table>
+        <div class="soll-esempio">
+          <strong>Tolleranza cava linguetta:</strong> Albero normale = <strong>N9</strong> (leggero forzamento); Albero scorrevole = <strong>H9</strong>; Mozzo = <strong>JS9 / D10</strong>.
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <!-- 3. SPESSORI LAMIERA & RAGGIO PIEGA -->
+      <div class="card">
+        <h2>3. Lamiere Commerciali, Raggi di Piega & Svasature Viti</h2>
+        <div class="soll-desc">
+          • <strong>Spessori lamiera commerciali standard [mm]:</strong> <code>1 - 1,5 - 2 - 2,5 - 3 - 4 - 5 - 6 - 8 - 10 - 12 - 15 - 20 - 25 - 30</code> (evita spessori fuori standard come 7 mm o 9 mm perché costano il doppio!).<br>
+          • <strong>Raggio interno minimo di piega lamiera:</strong> <code>R_int &ge; 1 × spessore</code> su ferro S235/S355; <code>R_int &ge; 1,5 × spessore</code> su inox e alluminio 6082 (altrimenti cricca fuori!).<br>
+          • <strong>Bordo minimo piega (aletta):</strong> Almeno <code>4 × spessore</code> per appoggiare sulla cava della pressa piegatrice.<br>
+          • <strong>Svasature per viti testa svasata (TSPEI 90°):</strong> M4 &rarr; Ø9,4 | M5 &rarr; Ø11,5 | M6 &rarr; Ø13,7 | M8 &rarr; Ø17,8 | M10 &rarr; Ø22,0 | M12 &rarr; Ø26,0.
+        </div>
+      </div>
+
+      <!-- 4. FILETTATURE GAS / PNEUMATICA -->
+      <div class="card">
+        <h2>4. Filettature Gas Cilindriche (BSPP / G) — Pneumatica & Oleodinamica</h2>
+        <table class="th-table">
+          <thead><tr><th>Sigla Gas</th><th>Ø Esterno Filetto [mm]</th><th>Pre-foro Maschio [mm]</th><th>Impiego Tipico</th></tr></thead>
+          <tbody>
+            <tr><td><strong>G 1/8"</strong></td><td>9,73 mm</td><td>Ø 8,8 mm</td><td>Valvole pneumatiche piccole, manometri, ingrassatori</td></tr>
+            <tr><td><strong>G 1/4"</strong></td><td>13,16 mm</td><td>Ø 11,8 mm</td><td>Cilindri pneumatici Ø32–50, raccordi aria standard</td></tr>
+            <tr><td><strong>G 3/8"</strong></td><td>16,66 mm</td><td>Ø 15,2 mm</td><td>Cilindri Ø63–80, gruppi FRL, linee oleodinamiche</td></tr>
+            <tr><td><strong>G 1/2"</strong></td><td>20,96 mm</td><td>Ø 19,0 mm</td><td>Cilindri Ø100–125, mandata centraline oleodinamiche</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- TAB SALDATURE & SIMBOLI (UNI EN ISO 2553 + CALCOLO CORDONE)             -->
+  <!-- ======================================================================= -->
+  <div id="t_sald" class="tab">
+    <div style="margin-bottom:12px; color:#cbd5e1; font-size:0.92rem;">
+      <strong>Guida Completa alle Saldature Industriali (UNI EN ISO 2553):</strong> Cos'è una saldatura, i processi usati in officina, come si leggono e si mettono tutti i simboli sul disegno tecnico e il calcolatore rapido per verificare la tenuta di un cordone d'angolo.
+    </div>
+
+    <!-- SEZIONE 1: COSA SONO E COME FUNZIONANO -->
+    <div class="card" style="border-color:#f59e0b;">
+      <h2 style="color:#fcd34d;">1. Cos'è la Saldatura e Principali Processi in Carpenteria Meccanica</h2>
+      <div class="soll-desc">
+        <strong>Definizione:</strong> È un collegamento permanente che realizza la <strong>continuità metallica</strong> tra due pezzi portando a fusione locale i lembi (con o senza materiale d'apporto). A differenza delle viti, crea un corpo unico ma introduce <strong>tensioni residue e ritiri termici</strong> (per questo sui bancali di precisione serve la <em>distensione termica</em> prima di fresare).
+      </div>
+      <table class="th-table">
+        <thead><tr><th>Processo</th><th>Come funziona</th><th>Dove si usa / Pro & Contro</th></tr></thead>
+        <tbody>
+          <tr><td><strong>MIG / MAG (Filo continuo - ISO 135)</strong></td><td>Un filo metallico avanza in continuo fuso da un arco elettrico sotto protezione di gas (<strong>MAG</strong> = gas attivo CO₂/Argon per acciai al carbonio; <strong>MIG</strong> = gas inerte Argon per alluminio/inox).</td><td>Il più usato per telai, bancali e carpenterie medio-pesanti. Veloce, economico, alta produttività.</td></tr>
+          <tr><td><strong>TIG (Elettrodo infusibile Tungsteno - ISO 141)</strong></td><td>Arco tra elettrodo di tungsteno (che non fonde) e pezzo sotto gas Argon, con eventuale bacchetta d'apporto a mano.</td><td>Lamiere sottili, acciaio inox, alluminio, cordoni estetici e puliti senza spruzzi. Lento, richiede saldatore esperto.</td></tr>
+          <tr><td><strong>Elettrodo Rivestito (MMA - ISO 111)</strong></td><td>Arco con elettrodo rivestito che fondendo crea sia il bagno sia la scoria protettiva (da martellare via dopo).</td><td>Montaggi in cantiere/esterno (non soffre il vento), riparazioni pesanti.</td></tr>
+          <tr><td><strong>Saldatura Laser</strong></td><td>Fascio laser concentrato ad altissima densità di energia.</td><td>Lamiere sottili in serie, penetrazione profonda con <strong>deformazioni termiche minime</strong>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- SEZIONE 2: ANATOMIA DEL SIMBOLO DI SALDATURA (DISEGNO TECNICO) -->
+    <div class="card" style="border-color:#38bdf8;">
+      <h2>2. Come si Legge e si Disegna il Simbolo di Saldatura (Norma UNI EN ISO 2553)</h2>
+      <div class="grid">
+        <div>
+          <div class="svg-box">
+            <svg width="440" height="215" viewBox="0 0 440 215">
+              <line x1="130" y1="95" x2="340" y2="95" stroke="#f8fafc" stroke-width="2.5"/>
+              <line x1="130" y1="103" x2="340" y2="103" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5,3"/>
+              <line x1="130" y1="95" x2="65" y2="155" stroke="#38bdf8" stroke-width="2.5"/>
+              <polygon points="61,158 72,154 66,148" fill="#38bdf8"/>
+              <text x="55" y="175" fill="#38bdf8" font-size="10" font-weight="bold" text-anchor="middle">1. Freccia (indica il giunto)</text>
+
+              <circle cx="130" cy="95" r="8" fill="none" stroke="#22c55e" stroke-width="2"/>
+              <text x="85" y="65" fill="#86efac" font-size="9.5" font-weight="bold" text-anchor="middle">2. Cerchietto =</text>
+              <text x="85" y="77" fill="#86efac" font-size="9.5" text-anchor="middle">Tutto intorno</text>
+
+              <polygon points="215,95 215,72 238,95" fill="none" stroke="#f59e0b" stroke-width="2.5"/>
+              <text x="190" y="88" fill="#fcd34d" font-size="12" font-weight="bold">a5</text>
+              <text x="246" y="88" fill="#fcd34d" font-size="11" font-weight="bold">3×100(50)</text>
+
+              <text x="245" y="32" fill="#e2e8f0" font-size="10" font-weight="bold" text-anchor="middle">3. Simbolo SOPRA linea continua =</text>
+              <text x="245" y="45" fill="#fcd34d" font-size="10" font-weight="bold" text-anchor="middle">Saldare LATO FRECCIA</text>
+              <line x1="225" y1="50" x2="225" y2="70" stroke="#fcd34d" stroke-dasharray="2,2"/>
+
+              <text x="245" y="132" fill="#e2e8f0" font-size="10" font-weight="bold" text-anchor="middle">4. Simbolo SOTTO linea tratteggiata =</text>
+              <text x="245" y="145" fill="#94a3b8" font-size="10" font-weight="bold" text-anchor="middle">Saldare LATO OPPOSTO alla freccia</text>
+
+              <line x1="340" y1="95" x2="340" y2="68" stroke="#ef4444" stroke-width="2"/>
+              <polygon points="340,68 358,74 340,80" fill="#ef4444"/>
+              <text x="355" y="58" fill="#fca5a5" font-size="9.5" font-weight="bold">5. Bandierina = in cantiere</text>
+
+              <line x1="340" y1="95" x2="365" y2="75" stroke="#f8fafc" stroke-width="2"/>
+              <line x1="340" y1="95" x2="365" y2="115" stroke="#f8fafc" stroke-width="2"/>
+              <text x="372" y="99" fill="#38bdf8" font-size="11" font-weight="bold">135</text>
+              <text x="385" y="128" fill="#94a3b8" font-size="9" text-anchor="middle">6. Coda = Processo (135=MAG)</text>
+            </svg>
+          </div>
+        </div>
+
+        <div>
+          <div class="reason-box" style="margin-top:0;">
+            <strong>Come leggere l'esempio nel disegno qui a fianco:</strong><br>
+            • <strong>Freccia:</strong> Punta esattamente sullo spigolo da saldare.<br>
+            • <strong>Linea di riferimento (doppia: continua + tratteggiata):</strong><br>
+              – Se il simbolo del cordone è appoggiato sulla <strong>linea continua</strong> &rarr; saldi sul <strong>lato della freccia</strong>.<br>
+              – Se è appoggiato sulla <strong>linea tratteggiata</strong> &rarr; saldi sul <strong>lato opposto</strong>.<br>
+              – Se è su <strong>entrambi i lati</strong> &rarr; saldi da tutte e due le parti!<br>
+            • <strong><code>a5</code> vs <code>z7</code> (Dimensione del cordone d'angolo):</strong><br>
+              – <code>a5</code> = <strong>altezza di gola = 5 mm</strong> (l'altezza del triangolo inscritto: è la misura che resiste meccanicamente!).<br>
+              – <code>z7</code> = <strong>lato del cordone = 7 mm</strong> (cateto appoggiato alla lamiera). Relazione fissa: <code>a = 0,7 × z</code> (infatti 0,7 × 7 ≈ 5 mm).<br>
+            • <strong><code>3 × 100 (50)</code> (Saldatura a tratti):</strong> Esegui <strong>3 tratti</strong> lunghi <strong>100 mm</strong> ciascuno, lasciando <strong>50 mm</strong> di spazio vuoto tra un tratto e l'altro.<br>
+            • <strong>Cerchietto sull'angolo:</strong> Saldatura continua lungo tutto il perimetro chiuso.<br>
+            • <strong>Bandierina:</strong> Saldatura da eseguire al montaggio in cantiere (non in officina).
+          </div>
+        </div>
+      </div>
+
+      <h3>Tutti i Simboli Elementari più Usati sui Disegni Tecnici</h3>
+      <table class="th-table">
+        <thead><tr><th>Simbolo</th><th>Nome Saldatura</th><th>Quando si usa & Note Pratiche</th></tr></thead>
+        <tbody>
+          <tr><td style="font-size:1.1rem;text-align:center;"><strong>△</strong></td><td><strong>Cordone d'Angolo</strong></td><td>Il più comune (90% dei telai): unisce due lamiere a T o a L senza dover fare cianfrini.</td></tr>
+          <tr><td style="font-size:1.1rem;text-align:center;"><strong>||</strong></td><td><strong>Testa a Testa a Lembi Retti</strong></td><td>Lamiere sottili affiancate (fino a 3–4 mm) senza smusso.</td></tr>
+          <tr><td style="font-size:1.1rem;text-align:center;"><strong>V</strong></td><td><strong>Testa a Testa con Cianfrino a V</strong></td><td>Spessori medi (5–15 mm): si smussano i bordi a 30° per far penetrare la saldatura fino in fondo.</td></tr>
+          <tr><td style="font-size:1.1rem;text-align:center;"><strong>X</strong></td><td><strong>Testa a Testa a Doppio V (a X)</strong></td><td>Spessori grossi (&gt; 15 mm) saldati da entrambi i lati: bilancia i ritiri e non fa imbarcare la piastra!</td></tr>
+          <tr><td style="font-size:1.1rem;text-align:center;"><strong>|/</strong></td><td><strong>A Mezzo V (Smusso su 1 pezzo)</strong></td><td>Quando una piastra appoggia a T su una piastra grossa e serve piena penetrazione.</td></tr>
+          <tr><td style="font-size:1.1rem;text-align:center;"><strong>⊓</strong></td><td><strong>A Tappo / Asola</strong></td><td>Si fa un foro o un'asola sulla piastra superiore e si riempie di saldatura per unirla a quella sotto.</td></tr>
+          <tr><td style="font-size:1.1rem;text-align:center;"><strong>— (sopra △)</strong></td><td><strong>Finitura Piana (Molata a filo)</strong></td><td>Indica che dopo aver saldato il cordone va spianato con la mola (es. dove appoggia un altro pezzo).</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- SEZIONE 3: CALCOLATORE RAPIDO TENUTA CORDONE D'ANGOLO -->
+    <div class="grid">
+      <div class="card" style="border-color:#22c55e;">
+        <h2 style="color:#86efac;">3. Calcolo Rapido Tenuta Saldatura d'Angolo</h2>
+        <div class="row">
+          <div><label>Altezza di gola 'a' [mm] (a ≈ 0,7 × lato z)</label>
+            <input type="number" id="sd_a" value="5" step="0.5" min="2" oninput="calcSald()">
+          </div>
+          <div><label>Lunghezza totale cordoni L [mm]</label>
+            <input type="number" id="sd_L" value="200" min="10" oninput="calcSald()">
+          </div>
+        </div>
+        <div class="row">
+          <div><label>Forza applicata sulla saldatura F [N]</label>
+            <input type="number" id="sd_F" value="35000" oninput="calcSald()">
+          </div>
+          <div><label>Acciaio strutturale saldato</label>
+            <select id="sd_mat" onchange="calcSald()">
+              <option value="130" selected>S235JR (τ_amm saldatura ≈ 130 MPa)</option>
+              <option value="160">S355JR (τ_amm saldatura ≈ 160 MPa)</option>
+            </select>
+          </div>
+        </div>
+        <pre id="sd_out"></pre>
+      </div>
+
+      <div class="card">
+        <h2>Regole d'Oro per Progettare Strutture Saldate</h2>
+        <div class="soll-desc">
+          1. <strong>Altezza di gola pratica:</strong> Scegli <code>a ≈ 0,5 ÷ 0,7 × spessore_lamiera_più_sottile</code> (es. lamiera 8 mm &rarr; cordone <code>a4</code> o <code>a5</code>). Fare cordoni enormi su lamiere sottili le deforma e basta!<br>
+          2. <strong>Evita saldature sollecitate a flessione diretta su un solo lato:</strong> Metti sempre cordoni simmetrici da entrambi i lati del fazzoletto.<br>
+          3. <strong>Scarichi negli angoli:</strong> Non far mai incrociare tre cordoni nello stesso punto (crea tensioni triassiali e cricche): smussa gli spigoli interni dei fazzoletti di 10×10 mm.
         </div>
       </div>
     </div>
@@ -868,7 +1098,8 @@
   <div id="t_ver" class="tab">
     <div class="card">
       <h2>Registro Versioni & Aggiornamenti</h2>
-      <div class="ver-row"><strong style="color:#86efac;">v12.0 (Attuale) — Sollecitazioni Composte (Più Forze Insieme) & Guida Vincoli / FEM</strong><div class="soll-desc">Aggiunta scheda "⚡ Più Forze Insieme (Von Mises)" con metodo di sovrapposizione degli effetti passo-passo (trazione + flessione + taglio + torsione), aggiunta scheda "⚓ Guida Vincoli & FEM" (Incastro, Cerniera, Carrello, Battuta piana e regole per impostarli in ufficio tecnico e nelle simulazioni) e integrato il Focus completo sulle Cianfrinatrici.</div></div>
+      <div class="ver-row"><strong style="color:#86efac;">v13.0 (Attuale) — Prontuario Standard Officina & Guida Completa Saldature / Simboli ISO 2553</strong><div class="soll-desc">Aggiunta scheda "🛠️ Standard Officina" (Viti TCEI ISO 4762, pre-fori, fori passanti, lamature, linguette UNI 6604, Seeger, raggi piega lamiere e filettature Gas) e scheda "🔥 Saldature & Simboli" (processi MIG/MAG/TIG/Laser, lettura completa simboli ISO 2553 con schema SVG e calcolatore cordone d'angolo).</div></div>
+      <div class="ver-row"><strong style="color:#86efac;">v12.0 — Sollecitazioni Composte (Più Forze Insieme) & Guida Vincoli / FEM</strong><div class="soll-desc">Aggiunta scheda "⚡ Più Forze Insieme (Von Mises)" e scheda "⚓ Guida Vincoli & FEM", oltre al Focus completo sulle Cianfrinatrici.</div></div>
       <div class="ver-row"><strong style="color:#86efac;">v10.0 – v11.0 — Ragionamento Esplicito, Formula Area Nocciolo As & Kit Colloquio Cianfrinatrici</strong><div class="soll-desc">Aggiunti nei Calcoli Facili il box "Ragionamento Fisico", la formula ISO esplicita per l'area resistente As, la sezione cianfrinatrici e 12 domande/risposte simulate.</div></div>
       <div class="ver-row"><strong style="color:#86efac;">v1.0 – v9.0 — Manuale Nozionistico, Atlante Visivo & Banco Prova</strong><div class="soll-desc">Implementazione moduli di calcolo, sandbox drag & drop, atlante SVG e finestre esercizi svolti.</div></div>
     </div>
@@ -1228,6 +1459,28 @@ function calcPC(){
   </svg>`;
 }
 
+function calcSald(){
+  const a = Math.max(1, +document.getElementById('sd_a').value || 5);
+  const L = Math.max(1, +document.getElementById('sd_L').value || 200);
+  const F = +document.getElementById('sd_F').value || 0;
+  const tau_amm = +document.getElementById('sd_mat').value || 130;
+
+  const A_gola = a * L;
+  const tau_eff = F / A_gola;
+  const F_max = tau_amm * A_gola;
+  const lato_z = a / 0.707;
+
+  let out = `=== VERIFICA CORDONE D'ANGOLO (a = ${a} mm, L = ${L} mm) ===\n`;
+  out += `• Lato esterno equivalente (cateto z = a / 0,7) : ${lato_z.toFixed(1)} mm\n`;
+  out += `• Area resistente di gola (A = a × L)          : ${A_gola.toFixed(0)} mm²\n`;
+  out += `• Tensione sulla gola (τ = F / A)               : ${tau_eff.toFixed(1)} MPa (Limite: ${tau_amm} MPa)\n`;
+  out += `• Carico massimo ammissibile della saldatura    : ${F_max.toFixed(0)} N (${Math.round(F_max/9.81).toLocaleString()} kg)\n\n`;
+  out += (tau_eff <= tau_amm)
+    ? `[OK — SALDATURA VERIFICATA] Margine di sicurezza = ${(tau_amm/Math.max(0.1,tau_eff)).toFixed(2)}x.`
+    : `[ERRORE — CORDONE INSUFFICIENTE] Aumenta la lunghezza L o l'altezza di gola 'a'!`;
+  document.getElementById('sd_out').innerText = out;
+}
+
 // SANDBOX
 let blocks = [], supports = [], bolts = [], dragTarget = null, dragOffset = {x:0, y:0};
 function resetSandbox(){
@@ -1300,7 +1553,7 @@ window.addEventListener('DOMContentLoaded', () => {
   resetSandbox();
 });
 
-function calcAll(){ calcEasy(); calcComp(); calcCJ(); calcJ(); calcP(); calcPC(); solveSandbox(); }
+function calcAll(){ calcEasy(); calcComp(); calcCJ(); calcJ(); calcP(); calcPC(); calcSald(); solveSandbox(); }
 calcAll();
 </script>
 </body>
