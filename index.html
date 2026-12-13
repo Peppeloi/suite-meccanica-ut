@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Suite Dimensionamento Meccanico — Ufficio Tecnico (v13.0)</title>
+<title>Suite Dimensionamento Meccanico — Ufficio Tecnico (v14.0)</title>
 <style>
   :root { --bg:#0f172a; --panel:#1e293b; --light:#334155; --border:#475569; --text:#f8fafc; --muted:#94a3b8; --acc:#38bdf8; --ok:#22c55e; --warn:#f59e0b; --err:#ef4444; }
   * { box-sizing:border-box; font-family:'Segoe UI',Arial,sans-serif; }
@@ -46,7 +46,6 @@
   .btn-ex:hover { background:#0369a1; }
   .btn-ex-sm { background:#1e293b; color:#38bdf8; border:1px solid #38bdf8; padding:6px 11px; border-radius:5px; cursor:pointer; font-weight:600; font-size:0.8rem; margin-top:8px; }
   .btn-ex-sm:hover { background:#38bdf8; color:#0f172a; }
-  /* Modal Calcolo Svolto */
   .modal-overlay { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(2,6,23,0.85); z-index:999; align-items:center; justify-content:center; padding:16px; }
   .modal-overlay.open { display:flex; }
   .modal-box { background:#1e293b; border:2px solid #38bdf8; border-radius:10px; max-width:740px; width:100%; max-height:90vh; overflow-y:auto; padding:20px; box-shadow:0 15px 40px rgba(0,0,0,0.6); }
@@ -82,8 +81,8 @@
 </head>
 <body>
 <header>
-  <h1>SUITE DIMENSIONAMENTO MECCANICO — UFFICIO TECNICO (v13.0)</h1>
-  <span style="color:#94a3b8;font-size:0.85rem;">Sollecitazioni Composte, Guida Vincoli & FEM, Standard Officina, Saldature & Kit Colloquio • N, mm, MPa</span>
+  <h1>SUITE DIMENSIONAMENTO MECCANICO — UFFICIO TECNICO (v14.0)</h1>
+  <span style="color:#94a3b8;font-size:0.85rem;">Grafici Dinamici, Palestra Interattiva, Standard Officina, Saldature & Kit Colloquio • N, mm, MPa</span>
 </header>
 <nav>
   <button class="active" onclick="openTab('t_easy',this)" style="color:#86efac;">★ Calcoli Facili (Viti & Perni)</button>
@@ -91,7 +90,7 @@
   <button onclick="openTab('t_vincoli',this)" style="color:#f59e0b;">⚓ Guida Vincoli & FEM</button>
   <button onclick="openTab('t_std',this)" style="color:#a7f3d0;">🛠️ Standard Officina</button>
   <button onclick="openTab('t_sald',this)" style="color:#fda4af;">🔥 Saldature & Simboli</button>
-  <button onclick="openTab('t0',this)">0. Atlante + Calcoli Svolti</button>
+  <button onclick="openTab('t0',this)">0. Atlante + Palestra Allenamento</button>
   <button onclick="openTab('t_teoria',this)" style="color:#fcd34d;">📘 Definizioni & Colloquio</button>
   <button onclick="openTab('t1',this)">1. Mensola a L + Giunto</button>
   <button onclick="openTab('t2',this)">2. Giunto Avanzato</button>
@@ -117,18 +116,16 @@
     <div><label>Rifollamento p_amm [MPa]</label><input type="number" id="m_p" value="100" oninput="calcAll()"></div>
   </div>
 
-  <!-- ======================================================================= -->
-  <!-- TAB EASY: CALCOLI SEMPLICI CON RAGIONAMENTO E TUTTE LE FORMULE ESPLICITE-->
-  <!-- ======================================================================= -->
+  <!-- TAB EASY: CALCOLI SEMPLICI CON GRAFICI DINAMICI, RAGIONAMENTO E FORMULE -->
   <div id="t_easy" class="tab active">
     <div style="margin-bottom:12px; color:#cbd5e1; font-size:0.92rem;">
-      <strong>Calcolatori Guidati con Ragionamento Esplicito:</strong> Sotto ogni calcolo trovi sia <strong>il ragionamento fisico</strong> (perché succede una certa cosa) sia <strong>tutte le formule matematiche complete</strong> (inclusa la formula per ricavare l'area resistente del nocciolo della vite senza dover guardare le tabelle).
+      <strong>Calcolatori Guidati con Simulazione Visiva & Ragionamento Esplicito:</strong> Modificando i numeri vedi subito nello schema <strong>cosa succede fisicamente</strong> e quali formule vengono applicate.
     </div>
 
     <div class="grid-2">
-      <!-- SCHEDA FACILE 1: QUANTO REGGONO 1, 2 O N VITI? -->
+      <!-- SCHEDA FACILE 1: VITI -->
       <div class="card" style="border-color:#22c55e;">
-        <h2 style="color:#86efac;">1. Quanto reggono 1, 2 o più Viti? (Ragionamento & Formule)</h2>
+        <h2 style="color:#86efac;">1. Quanto reggono 1, 2 o più Viti? (Simulazione & Formule)</h2>
         <div class="row">
           <div><label>Misura della Vite (ISO Metrica)</label>
             <select id="ez_v" onchange="calcEasy()">
@@ -162,6 +159,8 @@
           </div>
         </div>
 
+        <div class="svg-box" id="ez_viti_svg"></div>
+
         <div class="kpi-row">
           <div class="kpi-box"><div class="k-lbl">Tiro (Precarico) Totale</div><div class="k-val" id="ez_kpi_traz">-</div></div>
           <div class="kpi-box"><div class="k-lbl">Tenuta Laterale (Attrito)</div><div class="k-val" id="ez_kpi_attr">-</div></div>
@@ -173,30 +172,25 @@
         <div class="reason-box">
           <strong>Il Ragionamento Fisico (Perché si calcola così):</strong><br>
           1. <strong>Perché non uso il diametro esterno d?</strong> Perché il filetto è scavato! Il punto più debole dove la vite si spezza se la tiri è il fondo del filetto (nocciolo), che ha un'area più piccola chiamata <strong>Area Resistente (As)</strong>.<br>
-          2. <strong>Cosa fa la vite quando la avviti?</strong> Si comporta come una molla durissima: allungandosi leggermente genera una forza di schiacciamento chiamata <strong>Precarico (Fv)</strong>. Più è alta la classe (es. 10.9), più puoi tirarla senza snervarla.<br>
+          2. <strong>Cosa fa la vite quando la avviti?</strong> Si comporta come una molla durissima: allungandosi leggermente genera una forza di schiacciamento chiamata <strong>Precarico (Fv)</strong>.<br>
           3. <strong>Come regge una spinta laterale?</strong> Le viti hanno gioco nel foro, quindi <em>non devono toccare di lato</em>: è l'<strong>attrito (μ)</strong> creato dallo schiacciamento <code>Fv</code> che impedisce alle piastre di scivolare!
         </div>
 
         <div class="formula-box">
           <div class="f-title">Tutte le Formule Esplicite per farle a mano:</div>
           <div class="f-why">
-            • <strong>1. Formula Area Resistente del Nocciolo (ISO 898-1):</strong><br>
-              <code>As = (π / 4) × (d - 0,9382 × passo)²</code><br>
-              <span style="color:#94a3b8;font-size:0.8rem;">(dove <code>d</code> è il diametro nominale e <code>passo</code> è il passo del filetto: es. M6 ha d=6 mm e passo=1 mm &rarr; 0,7854 × (6 - 0,9382)² = 20,1 mm²).</span><br>
-            • <strong>2. Formula Precarico Singola Vite (al 70% dello snervamento):</strong><br>
-              <code>Fv = 0,70 × Rp0,2 × As</code> &nbsp;|&nbsp; <strong>Totale n viti:</strong> <code>Fv_tot = Fv × n_viti</code><br>
-            • <strong>3. Formula Coppia di Serraggio (Chiave Dinamometrica):</strong><br>
-              <code>Ms [N·m] = 0,20 × Fv [N] × d [m]</code> &nbsp;<span style="color:#94a3b8;font-size:0.8rem;">(ricorda: d in metri, es. M6 = 0,006 m!)</span><br>
-            • <strong>4. Formula Tenuta Laterale ad Attrito (prima di scivolare):</strong><br>
-              <code>F_attrito = Fv_tot × μ</code> &nbsp;<span style="color:#94a3b8;font-size:0.8rem;">(dividi i Newton per 9,81 per ottenere i kg)</span>
+            • <strong>1. Area Resistente del Nocciolo (ISO 898-1):</strong> <code>As = (π / 4) × (d - 0,9382 × passo)²</code><br>
+            • <strong>2. Precarico Singola Vite (70% snervamento):</strong> <code>Fv = 0,70 × Rp0,2 × As</code> &nbsp;|&nbsp; <code>Fv_tot = Fv × n_viti</code><br>
+            • <strong>3. Coppia di Serraggio (Chiave Dinamometrica):</strong> <code>Ms [N·m] = 0,20 × Fv [N] × d [m]</code><br>
+            • <strong>4. Tenuta Laterale ad Attrito:</strong> <code>F_attrito = Fv_tot × μ</code>
           </div>
           <button class="btn-ex-sm" onclick="openSolvedModal('vite')">📖 Apri Esempio Svolto con Numeri (2 Viti M6 10.9)</button>
         </div>
       </div>
 
-      <!-- SCHEDA FACILE 2: QUANTO REGGE UN PERNO O UNA SPINA? -->
+      <!-- SCHEDA FACILE 2: PERNO -->
       <div class="card" style="border-color:#38bdf8;">
-        <h2>2. Quanto regge un Perno o una Spina? (Ragionamento & Formule)</h2>
+        <h2>2. Quanto regge un Perno o una Spina? (Simulazione & Formule)</h2>
         <div class="row">
           <div><label>Diametro Perno / Spina d [mm]</label>
             <input type="number" id="ez_dp" value="12" min="2" oninput="calcEasy()">
@@ -217,6 +211,8 @@
           </div>
         </div>
 
+        <div class="svg-box" id="ez_perno_svg"></div>
+
         <div class="kpi-row">
           <div class="kpi-box"><div class="k-lbl">Regge al Taglio (Forbice)</div><div class="k-val" id="ez_kpi_taglio">-</div></div>
           <div class="kpi-box"><div class="k-lbl">Regge il Foro (Rifollam.)</div><div class="k-val" id="ez_kpi_rif">-</div></div>
@@ -228,21 +224,17 @@
         <div class="reason-box">
           <strong>Il Ragionamento Fisico (I due modi in cui può rompersi):</strong><br>
           1. <strong>Rottura del perno (Taglio puro):</strong> Le piastre scorrono in senso opposto e fanno "effetto forbice" cercando di tranciare il perno. Se è montato <em>a forcella</em>, il perno deve essere tagliato in <strong>2 punti contemporaneamente</strong>, quindi regge il doppio!<br>
-          2. <strong>Ovalizzazione del foro (Rifollamento):</strong> Spesso il perno è in acciaio duro e non si rompe, ma schiacciando contro il bordo del foro della piastra lo schiaccia e lo deforma rendendolo ovale (creando gioco meccanico).<br>
-          3. <strong>Quale comanda?</strong> Il sistema cede sul valore <strong>più basso</strong> tra i due!
+          2. <strong>Ovalizzazione del foro (Rifollamento):</strong> Spesso il perno è in acciaio duro e non si rompe, ma schiacciando contro il bordo del foro della piastra lo schiaccia rendendolo ovale.<br>
+          3. <strong>Quale comanda?</strong> Il sistema cede sul valore <strong>più basso</strong> tra i due (evidenziato in rosso nel disegno)!
         </div>
 
         <div class="formula-box">
           <div class="f-title">Tutte le Formule Esplicite per farle a mano:</div>
           <div class="f-why">
-            • <strong>1. Area della sezione circolare del perno:</strong><br>
-              <code>A = (π × d²) / 4 = 0,7854 × d²</code><br>
-            • <strong>2. Tensione Ammissibile a Taglio del materiale (Criterio Von Mises):</strong><br>
-              <code>τ_amm = 0,58 × (Rp0,2 / CS)</code> &nbsp;<span style="color:#94a3b8;font-size:0.8rem;">(l'acciaio a taglio regge il 58% rispetto alla trazione; CS = 3)</span><br>
-            • <strong>3. Carico Massimo al Taglio (F_taglio):</strong><br>
-              <code>F_taglio = τ_amm × A × n_piani × n_perni</code> &nbsp;<span style="color:#94a3b8;font-size:0.8rem;">(n_piani = 2 se forcella, 1 se sbalzo)</span><br>
-            • <strong>4. Carico Massimo del Foro a Rifollamento (F_foro):</strong><br>
-              <code>F_foro = p_amm × d × s × n_perni</code> &nbsp;<span style="color:#94a3b8;font-size:0.8rem;">(superficie proiettata = diametro × spessore piastra)</span>
+            • <strong>1. Area sezione circolare:</strong> <code>A = (π × d²) / 4 = 0,7854 × d²</code><br>
+            • <strong>2. Tensione Ammissibile a Taglio (Von Mises):</strong> <code>τ_amm = 0,58 × (Rp0,2 / CS)</code><br>
+            • <strong>3. Carico Massimo al Taglio:</strong> <code>F_taglio = τ_amm × A × n_piani × n_perni</code><br>
+            • <strong>4. Carico Massimo del Foro (Rifollamento):</strong> <code>F_foro = p_amm × d × s × n_perni</code>
           </div>
           <button class="btn-ex-sm" onclick="openSolvedModal('perno')">📖 Apri Esempio Svolto con Numeri (Perno Ø12 a Forcella)</button>
         </div>
@@ -250,12 +242,10 @@
     </div>
   </div>
 
-  <!-- ======================================================================= -->
-  <!-- TAB COMP: PIÙ FORZE INSIEME SUL PEZZO (SOVRAPPOSIZIONE & VON MISES)     -->
-  <!-- ======================================================================= -->
+  <!-- TAB COMP: PIÙ FORZE INSIEME SUL PEZZO -->
   <div id="t_comp" class="tab">
     <div style="margin-bottom:12px; color:#cbd5e1; font-size:0.92rem;">
-      <strong>Come ragionare quando su un pezzo agiscono PIÙ FORZE insieme:</strong> Non calcolare mai tutto in una volta! Segui il <strong>Metodo di Sovrapposizione degli Effetti</strong>: separa le tensioni che tirano/piegano (<code>σ</code>) da quelle che tagliano/torcono (<code>τ</code>), sommale separatamente e poi uniscile con <strong>Von Mises</strong>.
+      <strong>Come ragionare quando su un pezzo agiscono PIÙ FORZE insieme:</strong> Segui il <strong>Metodo di Sovrapposizione degli Effetti</strong>: separa le tensioni che tirano/piegano (<code>σ</code>) da quelle che tagliano/torcono (<code>τ</code>), sommale separatamente e poi uniscile con <strong>Von Mises</strong>.
     </div>
 
     <div class="grid">
@@ -301,30 +291,14 @@
       </div>
 
       <div class="card">
-        <h2>Schema Scomposizione Forze & Risultato Passo-Passo</h2>
-        <div class="svg-box">
-          <svg width="420" height="150" viewBox="0 0 420 150">
-            <rect x="20" y="25" width="18" height="100" fill="#475569"/>
-            <rect x="38" y="60" width="240" height="30" fill="#0284c7" fill-opacity="0.35" stroke="#38bdf8" stroke-width="2"/>
-            <line x1="42" y1="52" x2="42" y2="98" stroke="#f59e0b" stroke-width="3" stroke-dasharray="4,2"/>
-            <text x="65" y="45" fill="#fcd34d" font-size="9.5" font-weight="bold">Sezione Critica (Incastro)</text>
-            <line x1="278" y1="75" x2="345" y2="75" stroke="#22c55e" stroke-width="3"/><polygon points="350,75 340,70 340,80" fill="#22c55e"/>
-            <text x="315" y="65" fill="#86efac" font-size="10.5" font-weight="bold" text-anchor="middle">N (Assiale)</text>
-            <line x1="270" y1="15" x2="270" y2="56" stroke="#ef4444" stroke-width="3"/><polygon points="270,60 265,51 275,51" fill="#ef4444"/>
-            <text x="270" y="12" fill="#fca5a5" font-size="10.5" font-weight="bold" text-anchor="middle">T (Taglio + Flessione T·L)</text>
-            <path d="M 290 95 A 16 16 0 1 1 290 128" fill="none" stroke="#a855f7" stroke-width="2.5"/><polygon points="290,131 285,123 294,124" fill="#a855f7"/>
-            <text x="335" y="116" fill="#d8b4fe" font-size="10" font-weight="bold">Mt (Torsione)</text>
-            <text x="160" y="138" fill="#94a3b8" font-size="10" text-anchor="middle">Braccio L → genera Mf = T × L</text>
-          </svg>
-        </div>
+        <h2>Schema Dinamico Forze & Risultato Passo-Passo</h2>
+        <div class="svg-box" id="cp_svg"></div>
         <pre id="cp_out" style="flex:1;"></pre>
       </div>
     </div>
   </div>
 
-  <!-- ======================================================================= -->
-  <!-- TAB VINCOLI: COME RAGIONARE SUI VINCOLI (PROGETTO & SIMULAZIONI FEM)    -->
-  <!-- ======================================================================= -->
+  <!-- TAB VINCOLI: COME RAGIONARE SUI VINCOLI (PROGETTO & SIMULAZIONI FEM) -->
   <div id="t_vincoli" class="tab">
     <div style="margin-bottom:12px; color:#cbd5e1; font-size:0.92rem;">
       <strong>Guida Pratica ai Vincoli Meccanici (In Officina e al CAD/FEM):</strong> Sbagliare un vincolo significa creare un pezzo che si blocca per dilatazione termica, che prende gioco sotto urti, oppure ottenere un calcolo FEM completamente falso.
@@ -400,16 +374,13 @@
     </div>
   </div>
 
-  <!-- ======================================================================= -->
-  <!-- TAB STANDARD OFFICINA: QUOTE PRATICHE CAD/OFFICINA (VITI, SPINE, ECC.)  -->
-  <!-- ======================================================================= -->
+  <!-- TAB STANDARD OFFICINA -->
   <div id="t_std" class="tab">
     <div style="margin-bottom:12px; color:#cbd5e1; font-size:0.92rem;">
       <strong>Prontuario Rapido d'Officina & CAD:</strong> Tutte le quote standard che servono mentre modelli al CAD o controlli un disegno per evitare collisioni tra chiavi, teste viti, spine e linguette.
     </div>
 
     <div class="grid-2">
-      <!-- 1. TABELLA VITI A BRUGOLA TCEI (UNI 5931 / ISO 4762) + FORI PASSANTI + LAMATURE -->
       <div class="card" style="border-color:#22c55e;">
         <h2 style="color:#86efac;">1. Viti a Brugola (TCEI ISO 4762), Fori Passanti & Lamature</h2>
         <div class="soll-desc">
@@ -443,7 +414,6 @@
         </div>
       </div>
 
-      <!-- 2. SPINE CILINDRICHE (ISO 8734) & LINGUETTE (UNI 6604) -->
       <div class="card" style="border-color:#38bdf8;">
         <h2>2. Spine Cilindriche Temperate & Linguette Parallele (UNI 6604)</h2>
         <div class="soll-desc">
@@ -476,18 +446,16 @@
     </div>
 
     <div class="grid-2">
-      <!-- 3. SPESSORI LAMIERA & RAGGIO PIEGA -->
       <div class="card">
         <h2>3. Lamiere Commerciali, Raggi di Piega & Svasature Viti</h2>
         <div class="soll-desc">
-          • <strong>Spessori lamiera commerciali standard [mm]:</strong> <code>1 - 1,5 - 2 - 2,5 - 3 - 4 - 5 - 6 - 8 - 10 - 12 - 15 - 20 - 25 - 30</code> (evita spessori fuori standard come 7 mm o 9 mm perché costano il doppio!).<br>
-          • <strong>Raggio interno minimo di piega lamiera:</strong> <code>R_int &ge; 1 × spessore</code> su ferro S235/S355; <code>R_int &ge; 1,5 × spessore</code> su inox e alluminio 6082 (altrimenti cricca fuori!).<br>
-          • <strong>Bordo minimo piega (aletta):</strong> Almeno <code>4 × spessore</code> per appoggiare sulla cava della pressa piegatrice.<br>
+          • <strong>Spessori lamiera commerciali standard [mm]:</strong> <code>1 - 1,5 - 2 - 2,5 - 3 - 4 - 5 - 6 - 8 - 10 - 12 - 15 - 20 - 25 - 30</code>.<br>
+          • <strong>Raggio interno minimo di piega lamiera:</strong> <code>R_int &ge; 1 × spessore</code> su ferro S235/S355; <code>R_int &ge; 1,5 × spessore</code> su inox e alluminio 6082.<br>
+          • <strong>Bordo minimo piega (aletta):</strong> Almeno <code>4 × spessore</code>.<br>
           • <strong>Svasature per viti testa svasata (TSPEI 90°):</strong> M4 &rarr; Ø9,4 | M5 &rarr; Ø11,5 | M6 &rarr; Ø13,7 | M8 &rarr; Ø17,8 | M10 &rarr; Ø22,0 | M12 &rarr; Ø26,0.
         </div>
       </div>
 
-      <!-- 4. FILETTATURE GAS / PNEUMATICA -->
       <div class="card">
         <h2>4. Filettature Gas Cilindriche (BSPP / G) — Pneumatica & Oleodinamica</h2>
         <table class="th-table">
@@ -503,15 +471,12 @@
     </div>
   </div>
 
-  <!-- ======================================================================= -->
-  <!-- TAB SALDATURE & SIMBOLI (UNI EN ISO 2553 + CALCOLO CORDONE)             -->
-  <!-- ======================================================================= -->
+  <!-- TAB SALDATURE & SIMBOLI -->
   <div id="t_sald" class="tab">
     <div style="margin-bottom:12px; color:#cbd5e1; font-size:0.92rem;">
       <strong>Guida Completa alle Saldature Industriali (UNI EN ISO 2553):</strong> Cos'è una saldatura, i processi usati in officina, come si leggono e si mettono tutti i simboli sul disegno tecnico e il calcolatore rapido per verificare la tenuta di un cordone d'angolo.
     </div>
 
-    <!-- SEZIONE 1: COSA SONO E COME FUNZIONANO -->
     <div class="card" style="border-color:#f59e0b;">
       <h2 style="color:#fcd34d;">1. Cos'è la Saldatura e Principali Processi in Carpenteria Meccanica</h2>
       <div class="soll-desc">
@@ -528,7 +493,6 @@
       </table>
     </div>
 
-    <!-- SEZIONE 2: ANATOMIA DEL SIMBOLO DI SALDATURA (DISEGNO TECNICO) -->
     <div class="card" style="border-color:#38bdf8;">
       <h2>2. Come si Legge e si Disegna il Simbolo di Saldatura (Norma UNI EN ISO 2553)</h2>
       <div class="grid">
@@ -573,15 +537,11 @@
             <strong>Come leggere l'esempio nel disegno qui a fianco:</strong><br>
             • <strong>Freccia:</strong> Punta esattamente sullo spigolo da saldare.<br>
             • <strong>Linea di riferimento (doppia: continua + tratteggiata):</strong><br>
-              – Se il simbolo del cordone è appoggiato sulla <strong>linea continua</strong> &rarr; saldi sul <strong>lato della freccia</strong>.<br>
-              – Se è appoggiato sulla <strong>linea tratteggiata</strong> &rarr; saldi sul <strong>lato opposto</strong>.<br>
-              – Se è su <strong>entrambi i lati</strong> &rarr; saldi da tutte e due le parti!<br>
-            • <strong><code>a5</code> vs <code>z7</code> (Dimensione del cordone d'angolo):</strong><br>
-              – <code>a5</code> = <strong>altezza di gola = 5 mm</strong> (l'altezza del triangolo inscritto: è la misura che resiste meccanicamente!).<br>
-              – <code>z7</code> = <strong>lato del cordone = 7 mm</strong> (cateto appoggiato alla lamiera). Relazione fissa: <code>a = 0,7 × z</code> (infatti 0,7 × 7 ≈ 5 mm).<br>
-            • <strong><code>3 × 100 (50)</code> (Saldatura a tratti):</strong> Esegui <strong>3 tratti</strong> lunghi <strong>100 mm</strong> ciascuno, lasciando <strong>50 mm</strong> di spazio vuoto tra un tratto e l'altro.<br>
-            • <strong>Cerchietto sull'angolo:</strong> Saldatura continua lungo tutto il perimetro chiuso.<br>
-            • <strong>Bandierina:</strong> Saldatura da eseguire al montaggio in cantiere (non in officina).
+              – Simbolo sulla <strong>linea continua</strong> &rarr; saldi sul <strong>lato della freccia</strong>.<br>
+              – Simbolo sulla <strong>linea tratteggiata</strong> &rarr; saldi sul <strong>lato opposto</strong>.<br>
+            • <strong><code>a5</code> vs <code>z7</code>:</strong> <code>a5</code> = altezza di gola = 5 mm (resiste meccanicamente); <code>z7</code> = lato del cordone = 7 mm (<code>a = 0,7 × z</code>).<br>
+            • <strong><code>3 × 100 (50)</code>:</strong> 3 tratti lunghi 100 mm ciascuno, separati da 50 mm vuoti.<br>
+            • <strong>Cerchietto:</strong> Saldatura continua tutto intorno. <strong>Bandierina:</strong> Saldatura in cantiere.
           </div>
         </div>
       </div>
@@ -601,7 +561,6 @@
       </table>
     </div>
 
-    <!-- SEZIONE 3: CALCOLATORE RAPIDO TENUTA CORDONE D'ANGOLO -->
     <div class="grid">
       <div class="card" style="border-color:#22c55e;">
         <h2 style="color:#86efac;">3. Calcolo Rapido Tenuta Saldatura d'Angolo</h2>
@@ -638,12 +597,10 @@
     </div>
   </div>
 
-  <!-- ======================================================================= -->
-  <!-- TAB 0: ATLANTE VISIVO + SPIEGAZIONI APPROFONDITE + CALCOLI SVOLTI       -->
-  <!-- ======================================================================= -->
+  <!-- TAB 0: ATLANTE VISIVO + CALCOLI SVOLTI + PALESTRA ALLENAMENTO -->
   <div id="t0" class="tab">
     <div style="margin-bottom:12px; color:#cbd5e1; font-size:0.92rem;">
-      <strong>Atlante Sollecitazioni con Spiegazione delle Formule & Calcoli Svolti:</strong> Sotto ogni grafico trovi <strong>cosa significano tutte le lettere della formula</strong>, come procedere a mano e il pulsante per aprire l'esercizio numerico svolto.
+      <strong>Atlante Sollecitazioni, Calcoli Svolti & Palestra Interattiva:</strong> Studia le 6 sollecitazioni qui sotto e poi mettiti alla prova nella <strong>Palestra Interattiva</strong> in fondo alla pagina per fissare termini, azioni e ragionamento fisico!
     </div>
     <div class="grid-3">
       <!-- 1. TRAZIONE -->
@@ -662,9 +619,8 @@
         <div class="soll-formula">σ = N / A &le; Rp0,2 / CS &nbsp;|&nbsp; ΔL = (N · L) / (E · A)</div>
         <div class="soll-esempio">
           <strong>Significato lettere & Procedimento:</strong><br>
-          • <code>σ</code> [MPa] = tensione interna (quanti Newton spingono su ogni singolo mm²).<br>
-          • <code>N</code> [N] = forza di tiro applicata; <code>A</code> [mm²] = area della sezione tagliata.<br>
-          • <code>ΔL</code> [mm] = allungamento elastico del tirante sotto carico.<br>
+          • <code>σ</code> [MPa] = tensione interna; <code>N</code> [N] = forza di tiro; <code>A</code> [mm²] = area sezione.<br>
+          • <code>ΔL</code> [mm] = allungamento elastico sotto carico.<br>
           • <strong>Verifica:</strong> Se <code>σ &le; Rp0,2 / CS</code> il pezzo non si snerva.
         </div>
         <button class="btn-ex" onclick="openSolvedModal('trazione')">📖 Apri Calcolo Svolto Passo-Passo</button>
@@ -686,9 +642,9 @@
         <div class="soll-formula">F_crit = (π² · E · J) / (K · L)²</div>
         <div class="soll-esempio">
           <strong>Significato lettere & Procedimento:</strong><br>
-          • <code>E</code> [MPa] = rigidezza materiale (210.000 acciaio); <code>J</code> [mm⁴] = momento d'inerzia minimo (<code>π·d⁴/64</code> per tondo).<br>
-          • <code>K</code> = fattore di vincolo (<code>0,7</code> se flangiato + guidato; <code>1,0</code> cerniera-cerniera; <code>2,0</code> punta libera).<br>
-          • <strong>Nota chiave:</strong> Cambiare acciaio <em>non</em> evita lo svergolamento perché <code>E</code> resta uguale: devi aumentare il diametro <code>d</code> (che entra alla quarta potenza <code>d⁴</code>!).
+          • <code>E</code> [MPa] = rigidezza materiale; <code>J</code> [mm⁴] = momento d'inerzia (<code>π·d⁴/64</code>).<br>
+          • <code>K</code> = vincolo (<code>0,7</code> guidato; <code>1,0</code> cerniera; <code>2,0</code> punta libera).<br>
+          • <strong>Nota chiave:</strong> Cambiare acciaio <em>non</em> evita lo svergolamento: aumenta il diametro <code>d</code>!
         </div>
         <button class="btn-ex" onclick="openSolvedModal('punta')">📖 Apri Calcolo Svolto Passo-Passo</button>
       </div>
@@ -711,9 +667,8 @@
         <div class="soll-formula">τ = T / (n · A)   [τ_amm ≈ 0,58 · Rp0,2 / CS]</div>
         <div class="soll-esempio">
           <strong>Significato lettere & Procedimento:</strong><br>
-          • <code>τ</code> (tau) [MPa] = tensione tangenziale di scorrimento.<br>
-          • <code>T</code> [N] = forza laterale che taglia; <code>n</code> = numero piani di taglio (<code>1</code> a sbalzo, <code>2</code> a forcella).<br>
-          • <strong>Perché il coefficiente 0,58?</strong> Per il criterio di Von Mises (<code>1/√3 = 0,577</code>), un metallo cede a taglio al 58% del suo limite a trazione.
+          • <code>τ</code> [MPa] = tensione di taglio; <code>T</code> [N] = forza laterale; <code>n</code> = piani taglio (<code>2</code> se forcella).<br>
+          • <strong>Perché 0,58?</strong> Per Von Mises (<code>1/√3</code>), il metallo cede a taglio al 58% della trazione.
         </div>
         <button class="btn-ex" onclick="openSolvedModal('taglio')">📖 Apri Calcolo Svolto Passo-Passo</button>
       </div>
@@ -734,10 +689,8 @@
         <div class="soll-formula">σ_f = (F·L) / Wf  |  f = (F·L³) / (3·E·J)</div>
         <div class="soll-esempio">
           <strong>Significato lettere & Procedimento:</strong><br>
-          • <code>Mf = F × L</code> [N·mm] = momento flettente (massimo all'incastro).<br>
-          • <code>Wf = b·h² / 6</code> [mm³] = modulo di resistenza a flessione (controlla la <strong>rottura</strong>).<br>
-          • <code>J = b·h³ / 12</code> [mm⁴] = momento d'inerzia (controlla la <strong>freccia f</strong>).<br>
-          • <strong>Regola d'oro:</strong> Lo spessore <code>h</code> (parallelo alla forza) entra al quadrato in <code>Wf</code> e al cubo in <code>J</code>!
+          • <code>Mf = F × L</code>; <code>Wf = b·h²/6</code> (rottura); <code>J = b·h³/12</code> (freccia <code>f</code>).<br>
+          • <strong>Regola d'oro:</strong> Lo spessore <code>h</code> entra al quadrato in <code>Wf</code> e al cubo in <code>J</code>!
         </div>
         <button class="btn-ex" onclick="openSolvedModal('flessione')">📖 Apri Calcolo Svolto Passo-Passo</button>
       </div>
@@ -758,9 +711,8 @@
         <div class="soll-formula">τ_t = Mt / Wt   [Tondo: Wt = π·d³/16 ≈ 0,196·d³]</div>
         <div class="soll-esempio">
           <strong>Significato lettere & Procedimento:</strong><br>
-          • <code>Mt</code> [N·mm] = coppia torcente (se ce l'hai in N·m moltiplica sempre × 1.000!).<br>
-          • <code>Wt</code> [mm³] = modulo di resistenza a torsione (il centro dell'albero non lavora, lavora la pelle esterna).<br>
-          • <strong>Nota pratica:</strong> Se sull'albero c'è una cava per linguetta, riduci la resistenza di circa il 15–20% per l'effetto intaglio.
+          • <code>Mt</code> [N·mm] = coppia torcente (da N·m moltiplica × 1.000!).<br>
+          • <code>Wt</code> [mm³] = modulo a torsione (lavora soprattutto la pelle esterna).
         </div>
         <button class="btn-ex" onclick="openSolvedModal('torsione')">📖 Apri Calcolo Svolto Passo-Passo</button>
       </div>
@@ -781,23 +733,47 @@
         <div class="soll-formula">p = F / (d · s) &le; p_amm (80–120 MPa)</div>
         <div class="soll-esempio">
           <strong>Significato lettere & Procedimento:</strong><br>
-          • <code>p</code> [MPa] = pressione di contatto tra perno e foro.<br>
-          • <code>d × s</code> [mm²] = area proiettata (diametro perno × spessore piastra).<br>
-          • <strong>Come intervenire:</strong> Se <code>p &gt; p_amm</code>, aumenta lo spessore <code>s</code> della piastra (es. saldando una bussola di rinforzo) oppure inserisci una boccola temprata/in bronzo.
+          • <code>p</code> [MPa] = pressione di contatto; <code>d × s</code> [mm²] = diametro perno × spessore piastra.<br>
+          • <strong>Rimedio:</strong> Aumenta spessore <code>s</code> o inserisci una boccola temprata/in bronzo.
         </div>
         <button class="btn-ex" onclick="openSolvedModal('rifollamento')">📖 Apri Calcolo Svolto Passo-Passo</button>
       </div>
     </div>
+
+    <!-- PALESTRA INTERATTIVA DI ALLENAMENTO -->
+    <div class="card" style="border-color:#22c55e; margin-top:8px;">
+      <h2 style="color:#86efac;">🎯 Palestra Interattiva: Allenati su Termini, Azioni & Ragionamento ("Cosa faccio e Perché")</h2>
+      <div class="soll-desc">
+        <strong>Obiettivo:</strong> Non devi imparare formule a memoria, ma <strong>ragionare come un progettista</strong>. Leggi lo scenario reale d'officina/progetto, scegli il termine tecnico e l'azione corretta e scopri subito il <strong>perché fisico</strong>.
+      </div>
+      <div class="grid-2">
+        <div style="background:#0f172a; border:1px solid #334155; border-radius:8px; padding:12px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <span id="tr_badge" style="background:#0284c7; color:#fff; padding:3px 8px; border-radius:4px; font-size:0.78rem; font-weight:bold;">CASO 1 / 8</span>
+            <span id="tr_score" style="color:#86efac; font-size:0.82rem; font-weight:bold;">Punteggio: 0 / 0</span>
+          </div>
+          <div id="tr_scenario" style="font-size:0.92rem; color:#f8fafc; line-height:1.5; margin-bottom:10px; font-weight:600;"></div>
+          <div id="tr_svg" class="svg-box" style="margin-bottom:10px;"></div>
+          <div style="display:flex; gap:8px;">
+            <button class="btn-ex" style="margin-top:0; flex:1;" onclick="nextTraining(1)">Prossimo Caso ➡</button>
+            <button class="btn-ex-sm" style="margin-top:0;" onclick="nextTraining(0)">🔄 Riprova</button>
+          </div>
+        </div>
+        <div style="display:flex; flex-direction:column; justify-content:space-between;">
+          <div id="tr_options" style="display:flex; flex-direction:column; gap:8px;"></div>
+          <div id="tr_feedback" style="margin-top:10px; display:none;" class="reason-box"></div>
+        </div>
+      </div>
+    </div>
   </div>
 
-  <!-- ======================================================================= -->
-  <!-- TAB TEORIA: KIT COMPLETO DEFINIZIONI + DOMANDE COLLOQUIO UT             -->
-  <!-- ======================================================================= -->
+  <!-- TAB TEORIA: KIT COMPLETO DEFINIZIONI + DOMANDE COLLOQUIO UT -->
   <div id="t_teoria" class="tab">
-    <input type="text" class="search-bar" id="theorySearch" placeholder="Cerca parola chiave (es. bonifica, cuscinetti, cinghie, giunti, saldatura, fatica, rugosità, BOM, riduttore, GD&T...)" oninput="filterTheory()">
+    <input type="text" class="search-bar" id="theorySearch" placeholder="Cerca parola chiave (es. potenza, 9550, bonifica, cuscinetti, cinghie, saldatura, fatica, rugosità, GD&T...)" oninput="filterTheory()">
 
     <div class="sub-nav">
-      <a class="sub-btn" href="#sec_motori">1. Motori</a>
+      <a class="sub-btn" href="#sec_ragionamento" style="border-color:#22c55e;color:#86efac;">★ Ragionare Senza Formule (Colloquio)</a>
+      <a class="sub-btn" href="#sec_motori">1. Motori & Formula Potenza</a>
       <a class="sub-btn" href="#sec_riduttori">2. Riduttori</a>
       <a class="sub-btn" href="#sec_trasmissioni">3. Cinghie, Catene & Giunti</a>
       <a class="sub-btn" href="#sec_rendimenti">4. Rendimenti</a>
@@ -811,9 +787,33 @@
       <a class="sub-btn" href="#sec_colloquio_qa" style="border-color:#22c55e;color:#86efac;">12. 12 Domande & Risposte Colloquio</a>
     </div>
 
-    <!-- 1. MOTORI -->
+    <!-- 0. COME RAGIONARE SENZA RICORDARE LE FORMULE -->
+    <div class="card theory-card" id="sec_ragionamento" style="border-color:#22c55e;">
+      <h2 style="color:#86efac;">★ Guida Anti-Panico al Colloquio: Come Ragionare e Dimostrare Padronanza ANCHE Senza Ricordare le Formule</h2>
+      <div class="soll-desc">
+        In un colloquio tecnico <strong>nessuno ti boccia se non ricordi un coefficiente a memoria</strong>, ma ti scartano subito se non sai ragionare fisicamente. Se ti chiedono come dimensioneresti o risolveresti un problema, usa sempre questa <strong>scaletta mentale</strong>:
+      </div>
+      <div class="grid-2">
+        <div class="reason-box" style="margin-top:0;">
+          <strong>1. Dichiara Subito l'Obiettivo Fisico ("Cosa può andare storto?"):</strong><br>
+          Prima di parlare di numeri, elenca i <strong>2 rischi principali</strong>:<br>
+          • <em>"Qui devo evitare due cose: che il pezzo si pieghi/rompa (<strong>Resistenza</strong>) e soprattutto che fletta troppo facendo perdere precisione alla macchina (<strong>Rigidezza</strong>)."</em><br>
+          • Se c'è un perno: <em>"Devo verificare sia che non si tranci il perno (<strong>Taglio</strong>), sia che il perno duro non ovalizzi il foro della piastra (<strong>Rifollamento</strong>)."</em><br>
+          • Se c'è una vite con spinta laterale: <em>"Non faccio mai lavorare la vite a taglio sul filetto perché ha gioco; la uso per schiacciare il pacco per <strong>attrito</strong> e scarico l'urto su una <strong>battuta fresata o 2 spine H7</strong>."</em>
+        </div>
+        <div class="reason-box" style="margin-top:0; border-left-color:#38bdf8; background:rgba(56,189,248,0.08); border-color:rgba(56,189,248,0.35);">
+          <strong style="color:#38bdf8;">2. Usa le 4 Leve Fisiche per Dimostrare Padronanza (Senza Formule):</strong><br>
+          • <strong>Per ridurre la flessione (irrigidire):</strong> <em>"Non cambio tipo di acciaio perché il modulo elastico E è uguale per tutti; aumento lo spessore nella direzione della forza (che conta al cubo!) o aggiungo una nervatura."</em><br>
+          • <strong>Per eliminare giochi tra più pezzi:</strong> <em>"Unifico i componenti in un unico pezzo monolitico e maggioro gli spessori nelle sezioni critiche."</em><br>
+          • <strong>Per evitare rotture a fatica:</strong> <em>"Elimino gli spigoli vivi mettendo raggi di raccordo generosi dove cambia la sezione."</em><br>
+          • <strong>Per garantire precisione dopo saldatura:</strong> <em>"Faccio distendere termicamente il bancale saldato prima di fresare i piani delle guide."</em>
+        </div>
+      </div>
+    </div>
+
+    <!-- 1. MOTORI + SPIEGAZIONE APPROFONDITA FORMULA POTENZA -->
     <div class="card theory-card" id="sec_motori">
-      <h2>1. Cos'è un Motore e Tutti i Tipi di Motori Industriali</h2>
+      <h2>1. Cos'è un Motore, Tipi di Motori & Come Ragionare sulla Formula della Potenza</h2>
       <div class="soll-desc"><strong>Definizione:</strong> Macchina che trasforma energia primaria (elettrica, pressione fluido, combustione) in <strong>energia meccanica</strong> (coppia <em>C</em> e velocità <em>n</em>).</div>
       <div class="grid-2">
         <table class="th-table">
@@ -836,6 +836,13 @@
             </tbody>
           </table>
           <div class="soll-formula">Potenza:  P [W] = C [N·m] · ω [rad/s]   |   C [N·m] = (9550 · P [kW]) / n [giri/min]</div>
+          <div class="reason-box" style="margin-top:8px;">
+            <strong>Come si ragiona su Potenza, Coppia e Giri (Senza imparare a memoria!):</strong><br>
+            • <strong>Cos'è la Potenza (P)?</strong> È il "budget energetico" del motore (quanta energia dà ogni secondo). A parità di potenza del motore, <strong>Coppia (C) e Giri (n) sono inversamente proporzionali</strong>: come le marce della bici!<br>
+            • <strong>In 1ª marcia (Riduttore):</strong> Vai piano (<code>n</code> scende), ma hai una forza di spinta enorme per salire (<code>C</code> sale).<br>
+            • <strong>Da dove esce il numero 9550?</strong> È solo un cambio di unità di misura! La fisica dice <code>P [Watt] = C [N·m] × ω [rad/s]</code>. Siccome 1 kW = 1000 W e 1 giro/min = <code>2π / 60</code> rad/s, facendo <code>(1000 × 60) / (2 × 3,1416)</code> viene fuori <strong>9549,3 &approx; 9550</strong>!<br>
+            • <strong>Esempio pratico al volo:</strong> Motore da <code>3 kW</code> a <code>1500 giri/min</code> &rarr; <code>C = (9550 × 3) / 1500 &approx; 19,1 N·m</code>. Se metti un riduttore <code>i = 20</code> (con η=0,95), in uscita hai <code>1500 / 20 = 75 giri/min</code> ma la coppia diventa <code>19,1 × 20 × 0,95 = 363 N·m</code>!
+          </div>
         </div>
       </div>
     </div>
@@ -1000,7 +1007,7 @@
       </table>
     </div>
 
-    <!-- 12. DOMANDE & RISPOSTE COLLOQUIO (12 DOMANDE COMPLETE) -->
+    <!-- 12. DOMANDE & RISPOSTE COLLOQUIO -->
     <div class="card theory-card" id="sec_colloquio_qa" style="border-color:#22c55e;">
       <h2 style="color:#86efac;">12. Simulazione Colloquio: 12 Domande & Risposte Pronte (Tecniche + Gestionali + Cianfrinatura)</h2>
       <div class="grid-2">
@@ -1098,10 +1105,10 @@
   <div id="t_ver" class="tab">
     <div class="card">
       <h2>Registro Versioni & Aggiornamenti</h2>
-      <div class="ver-row"><strong style="color:#86efac;">v13.0 (Attuale) — Prontuario Standard Officina & Guida Completa Saldature / Simboli ISO 2553</strong><div class="soll-desc">Aggiunta scheda "🛠️ Standard Officina" (Viti TCEI ISO 4762, pre-fori, fori passanti, lamature, linguette UNI 6604, Seeger, raggi piega lamiere e filettature Gas) e scheda "🔥 Saldature & Simboli" (processi MIG/MAG/TIG/Laser, lettura completa simboli ISO 2553 con schema SVG e calcolatore cordone d'angolo).</div></div>
-      <div class="ver-row"><strong style="color:#86efac;">v12.0 — Sollecitazioni Composte (Più Forze Insieme) & Guida Vincoli / FEM</strong><div class="soll-desc">Aggiunta scheda "⚡ Più Forze Insieme (Von Mises)" e scheda "⚓ Guida Vincoli & FEM", oltre al Focus completo sulle Cianfrinatrici.</div></div>
-      <div class="ver-row"><strong style="color:#86efac;">v10.0 – v11.0 — Ragionamento Esplicito, Formula Area Nocciolo As & Kit Colloquio Cianfrinatrici</strong><div class="soll-desc">Aggiunti nei Calcoli Facili il box "Ragionamento Fisico", la formula ISO esplicita per l'area resistente As, la sezione cianfrinatrici e 12 domande/risposte simulate.</div></div>
-      <div class="ver-row"><strong style="color:#86efac;">v1.0 – v9.0 — Manuale Nozionistico, Atlante Visivo & Banco Prova</strong><div class="soll-desc">Implementazione moduli di calcolo, sandbox drag & drop, atlante SVG e finestre esercizi svolti.</div></div>
+      <div class="ver-row"><strong style="color:#86efac;">v14.0 (Attuale) — Grafici Dinamici Live, Palestra Interattiva & Ragionamento Senza Formule</strong><div class="soll-desc">Aggiunti grafici SVG dinamici in tempo reale su Calcoli Facili (Viti e Perni) e Più Forze Insieme, aggiunta la Palestra Interattiva di Allenamento (8 casi reali d'officina/colloquio con feedback sul perché fisico), spiegazione completa della formula della Potenza (C = 9550·P/n) e la Guida per ragionare al colloquio anche senza ricordare le formule.</div></div>
+      <div class="ver-row"><strong style="color:#86efac;">v13.0 — Prontuario Standard Officina & Guida Completa Saldature / Simboli ISO 2553</strong><div class="soll-desc">Aggiunta scheda Standard Officina (Viti TCEI, linguette, Seeger, lamiere, Gas) e scheda Saldature & Simboli ISO 2553.</div></div>
+      <div class="ver-row"><strong style="color:#86efac;">v12.0 — Sollecitazioni Composte (Più Forze Insieme) & Guida Vincoli / FEM</strong><div class="soll-desc">Aggiunta scheda Più Forze Insieme (Von Mises) e Guida Vincoli & FEM, oltre al Focus completo sulle Cianfrinatrici.</div></div>
+      <div class="ver-row"><strong style="color:#86efac;">v1.0 – v11.0 — Manuale Nozionistico, Atlante Visivo & Banco Prova</strong><div class="soll-desc">Implementazione moduli di calcolo, sandbox drag & drop, atlante SVG e finestre esercizi svolti.</div></div>
     </div>
   </div>
 </main>
@@ -1259,6 +1266,27 @@ function calcEasy(){
     `4. Tenuta laterale attrito = ${Fv_tot.toFixed(0)} × ${mu} = ${F_attr.toFixed(0)} N (${Math.round(F_attr/9.81)} kg)\n` +
     `5. Chiave dinamometrica Ms = 0,20 × ${Fv_1.toFixed(0)} × ${(d/1000).toFixed(3)} = ${Ms.toFixed(1)} N·m`;
 
+  // SVG DINAMICO VITI
+  const boltCountDraw = Math.min(n, 4);
+  let boltsSvg = '';
+  for(let i=0; i<boltCountDraw; i++){
+    const bx = 135 + i * 38;
+    boltsSvg += `<rect x="${bx-3}" y="26" width="6" height="58" fill="#e2e8f0"/>` +
+                `<rect x="${bx-7}" y="20" width="14" height="6" fill="#fff"/>` +
+                `<line x1="${bx}" y1="18" x2="${bx}" y2="33" stroke="#22c55e" stroke-width="2"/>` +
+                `<line x1="${bx}" y1="86" x2="${bx}" y2="71" stroke="#22c55e" stroke-width="2"/>`;
+  }
+  document.getElementById('ez_viti_svg').innerHTML = `<svg width="400" height="110" viewBox="0 0 400 110">
+    <rect x="95" y="34" width="210" height="20" fill="#0284c7" fill-opacity="0.35" stroke="#38bdf8" stroke-width="1.5"/>
+    <rect x="95" y="54" width="210" height="22" fill="#475569" stroke="#94a3b8" stroke-width="1.5"/>
+    ${boltsSvg}
+    <line x1="25" y1="44" x2="90" y2="44" stroke="#ef4444" stroke-width="3"/><polygon points="94,44 85,39 85,49" fill="#ef4444"/>
+    <text x="55" y="34" fill="#fca5a5" font-size="9.5" font-weight="bold" text-anchor="middle">Spinta max ${Math.round(F_attr/9.81)} kg</text>
+    <line x1="150" y1="54" x2="245" y2="54" stroke="#f59e0b" stroke-width="2.5" stroke-dasharray="4,2"/>
+    <text x="200" y="102" fill="#86efac" font-size="10" text-anchor="middle">${n}× M${d} (Cl. ${rp_v===640?'8.8':rp_v===900?'10.9':'12.9'}) • Schiacciamento ${Math.round(Fv_tot/9.81)} kg • Attrito μ=${mu}</text>
+  </svg>`;
+
+  // Perno facile
   const dp = Math.max(1, +document.getElementById('ez_dp').value || 12);
   const mont = +document.getElementById('ez_mont').value || 2;
   const sp = Math.max(1, +document.getElementById('ez_sp').value || 15);
@@ -1283,6 +1311,28 @@ function calcEasy(){
     `3. Carico max Foro = ${p_amm} × ${dp} × ${sp} × ${np} = ${F_rif_max.toFixed(0)} N (${Math.round(F_rif_max/9.81)} kg)\n` +
     `4. LIMITE REALE SICURO = ${F_sicuro.toFixed(0)} N (${Math.round(F_sicuro/9.81)} kg) -> comanda ` +
     (F_rif_max < F_taglio_max ? `il FORO (aumenta spessore s!)` : `il PERNO (aumenta Ød!)`);
+
+  // SVG DINAMICO PERNO
+  const rPerno = Math.min(22, Math.max(8, dp * 0.7));
+  const hPlate = Math.min(34, Math.max(10, sp * 1.1));
+  const foroColor = F_rif_max < F_taglio_max ? '#ef4444' : '#22c55e';
+  const pernoColor = F_taglio_max <= F_rif_max ? '#ef4444' : '#f59e0b';
+  const montSvg = mont === 2
+    ? `<rect x="45" y="18" width="95" height="16" fill="#475569" stroke="#94a3b8"/><rect x="45" y="70" width="95" height="16" fill="#475569" stroke="#94a3b8"/>
+       <rect x="75" y="${52 - hPlate/2}" width="115" height="${hPlate}" fill="#0284c7" fill-opacity="0.35" stroke="${foroColor}" stroke-width="2"/>
+       <rect x="${105 - rPerno/2}" y="12" width="${rPerno}" height="80" fill="${pernoColor}" stroke="#fff" stroke-width="1"/>
+       <text x="295" y="34" fill="#fcd34d" font-size="10" font-weight="bold" text-anchor="middle">FORCELLA (2 Piani di Taglio)</text>`
+    : `<rect x="45" y="22" width="55" height="60" fill="#475569" stroke="#94a3b8"/>
+       <rect x="100" y="${52 - hPlate/2}" width="95" height="${hPlate}" fill="#0284c7" fill-opacity="0.35" stroke="${foroColor}" stroke-width="2"/>
+       <rect x="${125 - rPerno/2}" y="22" width="${rPerno}" height="56" fill="${pernoColor}" stroke="#fff" stroke-width="1"/>
+       <text x="295" y="34" fill="#fca5a5" font-size="10" font-weight="bold" text-anchor="middle">A SBALZO (1 Piano di Taglio)</text>`;
+
+  document.getElementById('ez_perno_svg').innerHTML = `<svg width="400" height="110" viewBox="0 0 400 110">
+    ${montSvg}
+    <line x1="225" y1="52" x2="195" y2="52" stroke="#ef4444" stroke-width="3"/><polygon points="191,52 200,47 200,57" fill="#ef4444"/>
+    <text x="295" y="54" fill="#e2e8f0" font-size="10" text-anchor="middle">Perno Ø${dp} mm • Piastra s=${sp} mm</text>
+    <text x="295" y="72" fill="${F_rif_max < F_taglio_max ? '#fca5a5' : '#86efac'}" font-size="10" font-weight="bold" text-anchor="middle">Limite Reale: ${Math.round(F_sicuro/9.81)} kg (${F_rif_max < F_taglio_max ? 'cede prima il FORO' : 'cede prima il PERNO'})</text>
+  </svg>`;
 }
 
 function calcComp(){
@@ -1346,6 +1396,158 @@ function calcComp(){
     : `[ERRORE — SOVRACCARICO] σ_ideale (${sig_id.toFixed(1)} MPa) supera il limite (${sig_amm.toFixed(1)} MPa)! Aumenta spessori o riduci braccio L.`;
 
   document.getElementById('cp_out').innerText = out;
+
+  const isOk = sig_id <= sig_amm;
+  const beamColor = isOk ? '#0284c7' : '#ef4444';
+  const beamStroke = isOk ? '#38bdf8' : '#fca5a5';
+  const hDraw = sez === 'rett' ? Math.min(48, Math.max(16, (+document.getElementById('cp_h').value || 20) * 1.1)) : Math.min(48, Math.max(16, (+document.getElementById('cp_d').value || 25) * 1.1));
+  const yTop = 75 - hDraw / 2;
+  const nArrow = N !== 0 ? (N > 0
+    ? `<line x1="278" y1="75" x2="345" y2="75" stroke="#22c55e" stroke-width="3"/><polygon points="350,75 340,70 340,80" fill="#22c55e"/><text x="315" y="64" fill="#86efac" font-size="10" font-weight="bold" text-anchor="middle">+N=${N}N</text>`
+    : `<line x1="350" y1="75" x2="283" y2="75" stroke="#f59e0b" stroke-width="3"/><polygon points="278,75 288,70 288,80" fill="#f59e0b"/><text x="315" y="64" fill="#fcd34d" font-size="10" font-weight="bold" text-anchor="middle">-N=${N}N</text>`) : '';
+  const tArrow = T !== 0 ? `<line x1="270" y1="14" x2="270" y2="${yTop - 4}" stroke="#ef4444" stroke-width="3"/><polygon points="270,${yTop} 265,${yTop-9} 275,${yTop-9}" fill="#ef4444"/><text x="270" y="11" fill="#fca5a5" font-size="10" font-weight="bold" text-anchor="middle">T=${T}N (L=${L}mm)</text>` : '';
+  const mtArrow = Mt_nm !== 0 ? `<path d="M 292 98 A 14 14 0 1 1 292 126" fill="none" stroke="#a855f7" stroke-width="2.5"/><polygon points="292,129 287,121 296,122" fill="#a855f7"/><text x="342" y="116" fill="#d8b4fe" font-size="10" font-weight="bold">Mt=${Mt_nm}Nm</text>` : '';
+
+  document.getElementById('cp_svg').innerHTML = `<svg width="420" height="150" viewBox="0 0 420 150">
+    <rect x="20" y="25" width="18" height="100" fill="#475569"/>
+    <rect x="38" y="${yTop}" width="240" height="${hDraw}" fill="${beamColor}" fill-opacity="0.35" stroke="${beamStroke}" stroke-width="2"/>
+    <line x1="42" y1="${yTop - 8}" x2="42" y2="${yTop + hDraw + 8}" stroke="#f59e0b" stroke-width="3" stroke-dasharray="4,2"/>
+    <text x="115" y="${yTop - 10}" fill="#fcd34d" font-size="9.5" font-weight="bold">Incastro: σ_id = ${sig_id.toFixed(1)} MPa (${isOk ? 'OK' : 'TROPPO CARICO!'})</text>
+    ${nArrow}${tArrow}${mtArrow}
+    <text x="155" y="140" fill="#94a3b8" font-size="10" text-anchor="middle">σ_tot = ${sig_tot.toFixed(1)} MPa  |  τ_tot = ${tau_tot.toFixed(1)} MPa  |  Limite = ${sig_amm.toFixed(1)} MPa</text>
+  </svg>`;
+}
+
+// PALESTRA INTERATTIVA DI ALLENAMENTO
+const TRAINING_CASES = [
+  {
+    scenario: "1. Un braccio porta-coltelli di una cianfrinatrice resiste senza rompersi, ma sotto spinta flette di 0,4 mm facendo chiudere male l'angolo a 45°. Cosa devi fare e come lo chiami?",
+    svg: `<svg width="320" height="75" viewBox="0 0 320 75"><rect x="20" y="12" width="14" height="50" fill="#475569"/><rect x="34" y="28" width="170" height="14" fill="#0284c7" fill-opacity="0.4" stroke="#38bdf8"/><path d="M 34 35 Q 120 38 204 54" fill="none" stroke="#f59e0b" stroke-dasharray="4,2" stroke-width="2"/><line x1="200" y1="6" x2="200" y2="25" stroke="#ef4444" stroke-width="2.5"/><polygon points="200,28 196,21 204,21" fill="#ef4444"/></svg>`,
+    opts: [
+      "Cambio acciaio da S235 a 42CrMo4 bonificato per aumentare la resistenza.",
+      "Devo aumentare la RIGIDEZZA: maggioro lo spessore H nella direzione del carico o aggiungo una nervatura.",
+      "Metto viti classe 12.9 invece che 8.8."
+    ],
+    correct: 1,
+    why: "<strong>Perché:</strong> Tutti gli acciai hanno lo stesso Modulo Elastico (E = 210.000 MPa), quindi cambiare acciaio NON riduce la flessione! Per ridurre la freccia elastica devi aumentare il momento d'inerzia J, dove lo spessore H entra al cubo (H³)."
+  },
+  {
+    scenario: "2. Hai 3 pezzi avvitati tra loro che prendono colpi ciclici ogni 5 secondi e col tempo si spostano creando gioco. Come risolvi a disegno?",
+    svg: `<svg width="320" height="75" viewBox="0 0 320 75"><rect x="30" y="22" width="75" height="28" fill="#0284c7" fill-opacity="0.4" stroke="#38bdf8"/><rect x="115" y="22" width="75" height="28" fill="#0284c7" fill-opacity="0.4" stroke="#38bdf8"/><rect x="200" y="22" width="75" height="28" fill="#0284c7" fill-opacity="0.4" stroke="#38bdf8"/><text x="160" y="65" fill="#fca5a5" font-size="10" text-anchor="middle">3 pezzi separati con giochi &rarr; 1 pezzo unico</text></svg>`,
+    opts: [
+      "Unifico i 3 componenti in un unico PEZZO MONOLITICO (o metto battute fresate / spine temperate H7) e maggioro gli spessori critici.",
+      "Stringo di più le viti con il frenafiletti forte.",
+      "Allargo i fori passanti delle viti."
+    ],
+    correct: 0,
+    why: "<strong>Perché:</strong> Le viti hanno gioco nel foro e non devono lavorare a taglio sotto urti. Unificando i 3 particolari in un pezzo monolitico (part consolidation) azzeri la catena delle tolleranze e gli slittamenti relativi."
+  },
+  {
+    scenario: "3. Un perno in acciaio duro Ø16 spinge forte dentro il foro di una piastra sottile da 6 mm. Il perno è intatto, ma dopo 1 mese il leverismo ha gioco. Cosa è successo?",
+    svg: `<svg width="320" height="75" viewBox="0 0 320 75"><rect x="80" y="12" width="160" height="50" rx="5" fill="#334155" stroke="#64748b"/><ellipse cx="160" cy="37" rx="22" ry="15" fill="#0b1120" stroke="#f59e0b" stroke-dasharray="3,2"/><circle cx="166" cy="37" r="14" fill="#38bdf8" fill-opacity="0.7"/></svg>`,
+    opts: [
+      "Svergolamento per carico di punta di Eulero.",
+      "RIFOLLAMENTO: la pressione specifica p = F / (d·s) ha superato il limite della piastra ovalizzando il foro.",
+      "Rottura per torsione pura."
+    ],
+    correct: 1,
+    why: "<strong>Perché:</strong> Quando una piastra è troppo sottile rispetto alla forza, la superficie proiettata (d × s) è piccola e la parete del foro si schiaccia deformandosi a ovale. Si risolve aumentando lo spessore s o mettendo una boccola."
+  },
+  {
+    scenario: "4. Devi fissare un gruppo portacoltelli che riceve una spinta laterale di 800 kg usando 2 viti M8 classe 10.9. Qual è il ruolo principale delle viti?",
+    svg: `<svg width="320" height="75" viewBox="0 0 320 75"><rect x="75" y="20" width="170" height="16" fill="#0284c7" fill-opacity="0.4" stroke="#38bdf8"/><rect x="75" y="36" width="170" height="16" fill="#475569" stroke="#94a3b8"/><rect x="115" y="14" width="6" height="44" fill="#fff"/><rect x="195" y="14" width="6" height="44" fill="#fff"/></svg>`,
+    opts: [
+      "Fare da perno contro la spinta laterale appoggiando il filetto contro il foro.",
+      "Generare PRECARICO assiale per schiacciare le piastre e creare ATTRITO, scaricando la spinta laterale contro una battuta fresata o spine H7.",
+      "Evitare che la piastra arrugginisca."
+    ],
+    correct: 1,
+    why: "<strong>Perché:</strong> Le viti lavorano a TRAZIONE (come molle che stringono il pacco). Se le fai lavorare a taglio sul filetto, sotto carico ciclico si allentano o si tranciano."
+  },
+  {
+    scenario: "5. Devi costruire il bancale elettrosaldato di una macchina di precisione: qual è la sequenza corretta delle fasi in officina?",
+    svg: `<svg width="320" height="75" viewBox="0 0 320 75"><rect x="40" y="22" width="240" height="30" fill="#334155" stroke="#f59e0b" stroke-width="2"/><text x="160" y="41" fill="#fcd34d" font-size="10.5" font-weight="bold" text-anchor="middle">Saldatura &rarr; ? &rarr; Fresatura piani</text></svg>`,
+    opts: [
+      "Fresatura piani di precisione -> Saldatura -> Verniciatura.",
+      "Saldatura -> DISTENSIONE TERMICA -> Fresatura dei piani di riferimento e fori H7.",
+      "Saldatura -> Cementazione a 60 HRC di tutto il bancale."
+    ],
+    correct: 1,
+    why: "<strong>Perché:</strong> La saldatura introduce forti tensioni interne. Se fresi prima o senza distensione, appena togli materiale o dopo qualche settimana il bancale si imbarca uscendo di tolleranza."
+  },
+  {
+    scenario: "6. Un motore elettrico da 4 kW gira a 1500 giri/min ed è collegato a un riduttore i = 10. Cosa succede in uscita al riduttore?",
+    svg: `<svg width="320" height="75" viewBox="0 0 320 75"><rect x="45" y="20" width="90" height="34" fill="#0284c7" fill-opacity="0.4" stroke="#38bdf8"/><rect x="155" y="15" width="110" height="44" fill="#334155" stroke="#22c55e"/><text x="90" y="41" fill="#fff" font-size="10" text-anchor="middle">Motore 4 kW</text><text x="210" y="41" fill="#86efac" font-size="10" text-anchor="middle">Riduttore i=10</text></svg>`,
+    opts: [
+      "I giri aumentano a 15.000 rpm e la coppia si riduce di 10 volte.",
+      "I giri scendono a 150 rpm e la coppia si moltiplica per ~10 (meno le perdite di rendimento η).",
+      "La potenza diventa 40 kW."
+    ],
+    correct: 1,
+    why: "<strong>Perché:</strong> Il riduttore non crea potenza (P = C · ω resta costante meno l'attrito): riducendo i giri di 10 volte, moltiplica la coppia disponibile di 10 volte!"
+  },
+  {
+    scenario: "7. Devi montare un albero lungo 1,2 metri su due cuscinetti volventi. Come vincoli assialmente i due cuscinetti?",
+    svg: `<svg width="320" height="75" viewBox="0 0 320 75"><line x1="30" y1="37" x2="290" y2="37" stroke="#38bdf8" stroke-width="5"/><rect x="65" y="22" width="22" height="30" fill="none" stroke="#f59e0b" stroke-width="2"/><rect x="235" y="22" width="22" height="30" fill="none" stroke="#22c55e" stroke-width="2"/></svg>`,
+    opts: [
+      "Li blocco entrambi assialmente con seeger su albero e alloggiamento per sicurezza.",
+      "Sistema ISOSTATICO: uno fisso (Cerniera: blocca radiale + assiale) e uno libero (Carrello: blocca solo radiale e scorre nella sede).",
+      "Li lascio entrambi liberi di scorrere."
+    ],
+    correct: 1,
+    why: "<strong>Perché:</strong> Quando la macchina lavora l'albero si scalda e si dilata assialmente. Se entrambi i cuscinetti fossero bloccati, si impaccherebbero bruciandosi in poche ore."
+  },
+  {
+    scenario: "8. In una simulazione FEM di una piastra appoggiata sul bancale e fissata con 4 bulloni, come imposti i vincoli in modo corretto?",
+    svg: `<svg width="320" height="75" viewBox="0 0 320 75"><rect x="60" y="25" width="200" height="20" fill="#0284c7" fill-opacity="0.4" stroke="#38bdf8"/><line x1="50" y1="45" x2="270" y2="45" stroke="#94a3b8" stroke-width="3"/></svg>`,
+    opts: [
+      "Metto 'Geometria Fissa (Incastro)' dentro i 4 fori delle viti.",
+      "Metto 'Appoggio senza penetrazione' sulla faccia inferiore + 'Connettore Bullone (Precarico)' nei fori.",
+      "Metto 'Geometria Fissa' su tutta la faccia superiore."
+    ],
+    correct: 1,
+    why: "<strong>Perché:</strong> Mettere 'Geometria Fissa' dentro i fori equivale a saldare i fori al vuoto, falsando completamente le tensioni intorno alle viti e impedendo al contatto inferiore di lavorare."
+  }
+];
+
+let trIdx = 0, trOk = 0, trTot = 0, trAnswered = false;
+function renderTraining(){
+  const c = TRAINING_CASES[trIdx];
+  document.getElementById('tr_badge').innerText = `CASO ${trIdx + 1} / ${TRAINING_CASES.length}`;
+  document.getElementById('tr_score').innerText = `Punteggio: ${trOk} / ${trTot}`;
+  document.getElementById('tr_scenario').innerText = c.scenario;
+  document.getElementById('tr_svg').innerHTML = c.svg;
+  const fb = document.getElementById('tr_feedback');
+  fb.style.display = 'none';
+  trAnswered = false;
+  document.getElementById('tr_options').innerHTML = c.opts.map((opt, idx) =>
+    `<button class="btn-tool" style="text-align:left; line-height:1.4; padding:10px;" onclick="answerTraining(${idx}, this)">${String.fromCharCode(65+idx)}) ${opt}</button>`
+  ).join('');
+}
+function answerTraining(idx, btn){
+  if(trAnswered) return;
+  trAnswered = true;
+  trTot++;
+  const c = TRAINING_CASES[trIdx];
+  const fb = document.getElementById('tr_feedback');
+  fb.style.display = 'block';
+  if(idx === c.correct){
+    trOk++;
+    btn.style.borderColor = '#22c55e';
+    btn.style.background = 'rgba(34,197,94,0.2)';
+    fb.style.borderLeftColor = '#22c55e';
+    fb.innerHTML = `<strong style="color:#86efac;">✅ ESATTO!</strong><br>${c.why}`;
+  } else {
+    btn.style.borderColor = '#ef4444';
+    btn.style.background = 'rgba(239,68,68,0.2)';
+    fb.style.borderLeftColor = '#ef4444';
+    fb.innerHTML = `<strong style="color:#fca5a5;">❌ NON PROPRIO — La risposta giusta era la ${String.fromCharCode(65+c.correct)}):</strong><br>${c.why}`;
+  }
+  document.getElementById('tr_score').innerText = `Punteggio: ${trOk} / ${trTot}`;
+}
+function nextTraining(step){
+  if(step > 0) trIdx = (trIdx + 1) % TRAINING_CASES.length;
+  renderTraining();
 }
 
 function calcCJ(){
@@ -1554,7 +1756,7 @@ window.addEventListener('DOMContentLoaded', () => {
 });
 
 function calcAll(){ calcEasy(); calcComp(); calcCJ(); calcJ(); calcP(); calcPC(); calcSald(); solveSandbox(); }
-calcAll();
+calcAll(); renderTraining();
 </script>
 </body>
 </html>
