@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Suite Dimensionamento Meccanico — Ufficio Tecnico (v16.0)</title>
+<title>Suite Dimensionamento Meccanico — Ufficio Tecnico (v16.1)</title>
 <style>
   :root { --bg:#0f172a; --panel:#1e293b; --light:#334155; --border:#475569; --text:#f8fafc; --muted:#94a3b8; --acc:#38bdf8; --ok:#22c55e; --warn:#f59e0b; --err:#ef4444; }
   * { box-sizing:border-box; font-family:'Segoe UI',Arial,sans-serif; }
@@ -82,7 +82,7 @@
 </head>
 <body>
 <header>
-  <h1>SUITE DIMENSIONAMENTO MECCANICO — UFFICIO TECNICO (v16.0)</h1>
+  <h1>SUITE DIMENSIONAMENTO MECCANICO — UFFICIO TECNICO (v16.1)</h1>
   <span style="color:#94a3b8;font-size:0.85rem;">Sollecitazioni Composte, Guida Vincoli & FEM, Calcoli Facili & Kit Colloquio • N, mm, MPa</span>
 </header>
 <nav>
@@ -131,16 +131,34 @@
         <h2 style="color:#86efac;">1. Quanto reggono 1, 2 o più Viti? (Ragionamento & Formule)</h2>
         <div class="row">
           <div><label>Misura della Vite (ISO Metrica)</label>
-            <select id="ez_v" onchange="calcEasy()">
-              <option value="5">M5 (passo p = 0,8 mm)</option>
-              <option value="6" selected>M6 (passo p = 1,0 mm)</option>
-              <option value="8">M8 (passo p = 1,25 mm)</option>
-              <option value="10">M10 (passo p = 1,5 mm)</option>
-              <option value="12">M12 (passo p = 1,75 mm)</option>
-              <option value="16">M16 (passo p = 2,0 mm)</option>
-              <option value="20">M20 (passo p = 2,5 mm)</option>
+            <select id="ez_v" onchange="updateEasyPitches()">
+              <option value="3">M3</option>
+              <option value="4">M4</option>
+              <option value="5">M5</option>
+              <option value="6" selected>M6</option>
+              <option value="8">M8</option>
+              <option value="10">M10</option>
+              <option value="12">M12</option>
+              <option value="14">M14</option>
+              <option value="16">M16</option>
+              <option value="18">M18</option>
+              <option value="20">M20</option>
+              <option value="22">M22</option>
+              <option value="24">M24</option>
+              <option value="27">M27</option>
+              <option value="30">M30</option>
             </select>
           </div>
+          <div><label>Passo del Filetto p [mm]</label>
+            <select id="ez_p" onchange="onEasyPitchChange()">
+              <option value="1.0" selected>1,0 mm (Passo Grosso)</option>
+              <option value="0.75">0,75 mm (Passo Fine)</option>
+              <option value="custom">Altro (Personalizzato...)</option>
+            </select>
+            <input type="number" id="ez_p_custom" value="1.0" min="0.2" step="0.05" style="display:none; margin-top:6px;" placeholder="Inserisci passo in mm" oninput="calcEasy()">
+          </div>
+        </div>
+        <div class="row">
           <div><label>Classe (scritta sulla testa)</label>
             <select id="ez_cl" onchange="calcEasy()">
               <option value="640">8.8 (Rp0,2 = 640 MPa)</option>
@@ -148,11 +166,11 @@
               <option value="1080">12.9 (Rp0,2 = 1080 MPa - Altissima res.)</option>
             </select>
           </div>
-        </div>
-        <div class="row">
           <div><label>Quante viti metti? (es. 1, 2, 4)</label>
             <input type="number" id="ez_n" value="2" min="1" oninput="calcEasy()">
           </div>
+        </div>
+        <div class="row">
           <div><label>Attrito tra le superfici (μ)</label>
             <select id="ez_mu" onchange="calcEasy()">
               <option value="0.15" selected>Acciaio su Acciaio pulito (μ = 0,15)</option>
@@ -1245,7 +1263,8 @@
   <div id="t_ver" class="tab">
     <div class="card">
       <h2>Registro Versioni & Aggiornamenti</h2>
-      <div class="ver-row"><strong style="color:#86efac;">v16.0 (Attuale) — Legenda Generale Completa di Simboli, Termini e Formule</strong><div class="soll-desc">Aggiunta all'inizio della scheda Atlante Sollecitazioni la "Legenda Generale Salva-Vita" con tutte le lettere greche (π, σ, τ, μ), proprietà dei materiali (snervamento Rp0,2, rottura Rm, modulo elastico E, coefficiente di sicurezza CS, rifollamento p_amm), grandezze geometriche (A, Wf, Wt, J, K) e specchietto riepilogativo di tutte le formule.</div></div>
+      <div class="ver-row"><strong style="color:#86efac;">v16.1 (Attuale) — Scelta Libera Diametro Vite (M3–M30) & Passo Filetto</strong><div class="soll-desc">Nella scheda "★ Calcoli Facili (Viti & Perni)" la scelta della vite è stata separata in due selettori indipendenti: diametro nominale ISO metrico (da M3 a M30) e passo del filetto (passo grosso standard, passi fini/extrafini ISO per ciascun diametro, più opzione passo personalizzato).</div></div>
+      <div class="ver-row"><strong style="color:#86efac;">v16.0 — Legenda Generale Completa di Simboli, Termini e Formule</strong><div class="soll-desc">Aggiunta all'inizio della scheda Atlante Sollecitazioni la "Legenda Generale Salva-Vita" con tutte le lettere greche (π, σ, τ, μ), proprietà dei materiali (snervamento Rp0,2, rottura Rm, modulo elastico E, coefficiente di sicurezza CS, rifollamento p_amm), grandezze geometriche (A, Wf, Wt, J, K) e specchietto riepilogativo di tutte le formule.</div></div>
       <div class="ver-row"><strong style="color:#86efac;">v15.0 — Allenamento Passo-Passo Dedicato per Ogni Singola Sollecitazione</strong><div class="soll-desc">Aggiunto sotto ciascuna delle 6 sollecitazioni nell'Atlante il pulsante "🎯 Allenati Passo-Passo" che apre una simulazione guidata step-by-step (dall'area/inerzia fino al verdetto finale) con possibilità di cambiare i numeri per esercitarsi all'infinito.</div></div>
       <div class="ver-row"><strong style="color:#86efac;">v14.0 — Grafici Dinamici Live, Palestra Interattiva & Ragionamento Senza Formule</strong><div class="soll-desc">Aggiunti grafici SVG dinamici in tempo reale su Calcoli Facili (Viti e Perni) e Più Forze Insieme, aggiunta la Palestra Interattiva di Allenamento (8 casi reali d'officina/colloquio con feedback sul perché fisico), spiegazione completa della formula della Potenza (C = 9550·P/n) e la Guida per ragionare al colloquio anche senza ricordare le formule.</div></div>
       <div class="ver-row"><strong style="color:#86efac;">v13.0 — Sollecitazioni Composte (Più Forze Insieme) & Guida Vincoli / FEM</strong><div class="soll-desc">Aggiunta scheda "⚡ Più Forze Insieme (Von Mises)" con metodo di sovrapposizione degli effetti passo-passo (trazione + flessione + taglio + torsione), aggiunta scheda "⚓ Guida Vincoli & FEM" (Incastro, Cerniera, Carrello, Battuta piana e regole per impostarli in ufficio tecnico e nelle simulazioni) e integrato il Focus completo sulle Cianfrinatrici.</div></div>
@@ -1400,17 +1419,66 @@ function filterTheory(){
 }
 function setMat(){
   const m=MATS[document.getElementById('matSel').value];
-  if(m){ document.getElementById('m_rp').value=m[0]; document.getElementById('m_rm').value=m[1]; document.getElementById('m_e').value=m[2]; document.getElementById('m_p').value=m[3]; calcAll(); renderTraining(); }
+  if(m){ document.getElementById('m_rp').value=m[0]; document.getElementById('m_rm').value=m[1]; document.getElementById('m_e').value=m[2]; document.getElementById('m_p').value=m[3]; updateEasyPitches(true); calcAll(); renderTraining(); }
+}
+
+const ISO_BOLT_PITCHES = {
+  3:  [0.5, 0.35],
+  4:  [0.7, 0.5],
+  5:  [0.8, 0.5],
+  6:  [1.0, 0.75],
+  8:  [1.25, 1.0, 0.75],
+  10: [1.5, 1.25, 1.0, 0.75],
+  12: [1.75, 1.5, 1.25, 1.0],
+  14: [2.0, 1.5, 1.25, 1.0],
+  16: [2.0, 1.5, 1.0],
+  18: [2.5, 2.0, 1.5, 1.0],
+  20: [2.5, 2.0, 1.5, 1.0],
+  22: [2.5, 2.0, 1.5, 1.0],
+  24: [3.0, 2.0, 1.5, 1.0],
+  27: [3.0, 2.0, 1.5, 1.0],
+  30: [3.5, 2.0, 1.5, 1.0]
+};
+
+function updateEasyPitches(skipCalc){
+  const d = +document.getElementById('ez_v').value || 6;
+  const sel = document.getElementById('ez_p');
+  const customInput = document.getElementById('ez_p_custom');
+  const pitches = ISO_BOLT_PITCHES[d] || [1.0];
+
+  sel.innerHTML = pitches.map((p, idx) => {
+    const label = idx === 0 ? 'Passo Grosso' : (idx === pitches.length - 1 && pitches.length > 2 ? 'Extrafine' : 'Passo Fine');
+    return `<option value="${p}" ${idx === 0 ? 'selected' : ''}>${p.toString().replace('.', ',')} mm (${label})</option>`;
+  }).join('') + `<option value="custom">Altro (Personalizzato...)</option>`;
+
+  customInput.style.display = 'none';
+  customInput.value = pitches[0];
+  if(!skipCalc) calcEasy();
+}
+
+function onEasyPitchChange(){
+  const sel = document.getElementById('ez_p');
+  const customInput = document.getElementById('ez_p_custom');
+  if(sel.value === 'custom'){
+    customInput.style.display = 'block';
+    customInput.focus();
+  } else {
+    customInput.style.display = 'none';
+  }
+  calcEasy();
 }
 
 function calcEasy(){
   const d = +document.getElementById('ez_v').value || 6;
+  const pSel = document.getElementById('ez_p').value;
+  const rawP = pSel === 'custom' ? +document.getElementById('ez_p_custom').value : +pSel;
+  const fallbackP = (ISO_BOLT_PITCHES[d] && ISO_BOLT_PITCHES[d][0]) || 1.0;
+  const passo = (rawP > 0 && d - 0.9382 * rawP > 0.2) ? rawP : fallbackP;
   const rp_v = +document.getElementById('ez_cl').value || 900;
   const n = Math.max(1, +document.getElementById('ez_n').value || 1);
   const mu = +document.getElementById('ez_mu').value || 0.15;
 
-  const bInfo = BOLT_DATA[d];
-  const As = (Math.PI / 4) * Math.pow(d - 0.9382 * bInfo.passo, 2);
+  const As = (Math.PI / 4) * Math.pow(d - 0.9382 * passo, 2);
   const Fv_1 = 0.70 * rp_v * As;
   const Fv_tot = Fv_1 * n;
   const Ms = (0.20 * Fv_1 * d) / 1000;
@@ -1421,9 +1489,9 @@ function calcEasy(){
   document.getElementById('ez_kpi_ms').innerText   = `${Ms.toFixed(1)} N·m`;
 
   document.getElementById('ez_viti_out').innerText =
-    `CALCOLO ESPLICITO PER ${n} VIT${n>1?'I':'E'} M${d} (passo p = ${bInfo.passo} mm):
+    `CALCOLO ESPLICITO PER ${n} VIT${n>1?'I':'E'} M${d}×${passo} (passo p = ${passo} mm):
 ` +
-    `1. Area nocciolo As = 0,7854 × (${d} - 0,9382×${bInfo.passo})² = ${As.toFixed(1)} mm²
+    `1. Area nocciolo As = 0,7854 × (${d} - 0,9382×${passo})² = ${As.toFixed(1)} mm²
 ` +
     `2. Tiro singola vite Fv = 0,70 × ${rp_v} × ${As.toFixed(1)} = ${Fv_1.toFixed(0)} N (${Math.round(Fv_1/9.81)} kg)
 ` +
@@ -1479,7 +1547,7 @@ function calcEasy(){
     <line x1="25" y1="44" x2="90" y2="44" stroke="#ef4444" stroke-width="3"/><polygon points="94,44 85,39 85,49" fill="#ef4444"/>
     <text x="55" y="34" fill="#fca5a5" font-size="9.5" font-weight="bold" text-anchor="middle">Spinta max ${Math.round(F_attr/9.81)} kg</text>
     <line x1="150" y1="54" x2="245" y2="54" stroke="#f59e0b" stroke-width="2.5" stroke-dasharray="4,2"/>
-    <text x="200" y="102" fill="#86efac" font-size="10" text-anchor="middle">${n}× M${d} (Cl. ${rp_v===640?'8.8':rp_v===900?'10.9':'12.9'}) • Schiacciamento ${Math.round(Fv_tot/9.81)} kg • Attrito μ=${mu}</text>
+    <text x="200" y="102" fill="#86efac" font-size="10" text-anchor="middle">${n}× M${d}×${passo} (Cl. ${rp_v===640?'8.8':rp_v===900?'10.9':'12.9'}) • Schiacciamento ${Math.round(Fv_tot/9.81)} kg • Attrito μ=${mu}</text>
   </svg>`;
 
   // SVG DINAMICO PERNO
@@ -2362,7 +2430,7 @@ function checkDrillStep(stepIdx, optIdx, btn){
 }
 
 function calcAll(){ calcEasy(); calcComp(); calcCJ(); calcJ(); calcP(); calcPC(); calcSald(); solveSandbox(); }
-calcAll(); renderTraining();
+updateEasyPitches(true); calcAll(); renderTraining();
 </script>
 </body>
 </html>
