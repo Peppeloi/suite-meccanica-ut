@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Suite Dimensionamento Meccanico — Ufficio Tecnico (v15.0)</title>
+<title>Suite Dimensionamento Meccanico — Ufficio Tecnico (v16.0)</title>
 <style>
   :root { --bg:#0f172a; --panel:#1e293b; --light:#334155; --border:#475569; --text:#f8fafc; --muted:#94a3b8; --acc:#38bdf8; --ok:#22c55e; --warn:#f59e0b; --err:#ef4444; }
   * { box-sizing:border-box; font-family:'Segoe UI',Arial,sans-serif; }
@@ -46,6 +46,7 @@
   .btn-ex:hover { background:#0369a1; }
   .btn-ex-sm { background:#1e293b; color:#38bdf8; border:1px solid #38bdf8; padding:6px 11px; border-radius:5px; cursor:pointer; font-weight:600; font-size:0.8rem; margin-top:8px; }
   .btn-ex-sm:hover { background:#38bdf8; color:#0f172a; }
+  /* Modal Calcolo Svolto */
   .modal-overlay { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(2,6,23,0.85); z-index:999; align-items:center; justify-content:center; padding:16px; }
   .modal-overlay.open { display:flex; }
   .modal-box { background:#1e293b; border:2px solid #38bdf8; border-radius:10px; max-width:740px; width:100%; max-height:90vh; overflow-y:auto; padding:20px; box-shadow:0 15px 40px rgba(0,0,0,0.6); }
@@ -81,8 +82,8 @@
 </head>
 <body>
 <header>
-  <h1>SUITE DIMENSIONAMENTO MECCANICO — UFFICIO TECNICO (v15.0)</h1>
-  <span style="color:#94a3b8;font-size:0.85rem;">Esercitazioni Passo-Passo per Ogni Sollecitazione, Grafici Dinamici & Kit Colloquio • N, mm, MPa</span>
+  <h1>SUITE DIMENSIONAMENTO MECCANICO — UFFICIO TECNICO (v16.0)</h1>
+  <span style="color:#94a3b8;font-size:0.85rem;">Sollecitazioni Composte, Guida Vincoli & FEM, Calcoli Facili & Kit Colloquio • N, mm, MPa</span>
 </header>
 <nav>
   <button class="active" onclick="openTab('t_easy',this)" style="color:#86efac;">★ Calcoli Facili (Viti & Perni)</button>
@@ -90,7 +91,7 @@
   <button onclick="openTab('t_vincoli',this)" style="color:#f59e0b;">⚓ Guida Vincoli & FEM</button>
   <button onclick="openTab('t_std',this)" style="color:#a7f3d0;">🛠️ Standard Officina</button>
   <button onclick="openTab('t_sald',this)" style="color:#fda4af;">🔥 Saldature & Simboli</button>
-  <button onclick="openTab('t0',this)">0. Atlante + Palestra Passo-Passo</button>
+  <button onclick="openTab('t0',this)">0. Atlante + Calcoli Svolti</button>
   <button onclick="openTab('t_teoria',this)" style="color:#fcd34d;">📘 Definizioni & Colloquio</button>
   <button onclick="openTab('t1',this)">1. Mensola a L + Giunto</button>
   <button onclick="openTab('t2',this)">2. Giunto Avanzato</button>
@@ -416,8 +417,78 @@
   <!-- ======================================================================= -->
   <div id="t0" class="tab">
     <div style="margin-bottom:12px; color:#cbd5e1; font-size:0.92rem;">
-      <strong>Atlante Sollecitazioni con Spiegazione delle Formule & Calcoli Svolti:</strong> Sotto ogni grafico trovi <strong>cosa significano tutte le lettere della formula</strong>, come procedere a mano e il pulsante per aprire l'esercizio numerico svolto.
+      <strong>Atlante Sollecitazioni, Legenda Completa & Palestra Passo-Passo:</strong> Consulta prima la <strong>Legenda Generale</strong> qui sotto per avere chiari tutti i simboli, termini e formule, poi esplora le 6 sollecitazioni e allenati passo-passo.
     </div>
+
+    <!-- LEGENDA GENERALE COMPLETA DI SIMBOLI, TERMINI E FORMULE -->
+    <div class="card" style="border-color:#f59e0b; background:#141e33;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; border-bottom:1px solid #334155; padding-bottom:8px; margin-bottom:10px;">
+        <h2 style="margin:0; border:none; padding:0; color:#fcd34d;">📖 Legenda Generale "Salva-Vita": Tutti i Simboli, Termini e Formule (Da Consultare Prima di Iniziare)</h2>
+        <button class="btn-ex-sm" style="margin-top:0;" onclick="const el=document.getElementById('legendBody'); el.style.display = el.style.display==='none' ? 'block' : 'none';">👁️ Mostra / Nascondi Legenda</button>
+      </div>
+      <div id="legendBody">
+        <div class="soll-desc">
+          Usa questa tabella ogni volta che incontri una lettera greca, un termine meccanico o una formula e vuoi sapere subito <strong>cos'è</strong>, <strong>in che unità si misura</strong> e <strong>come si calcola</strong>.
+        </div>
+
+        <div class="grid-2">
+          <!-- COLONNA 1: LETTERE GRECHE, COSTANTI & PROPRIETÀ MATERIALI -->
+          <div>
+            <h3 style="color:#38bdf8;">A. Simboli, Lettere Greche & Proprietà dei Materiali</h3>
+            <table class="th-table">
+              <thead><tr><th>Simbolo</th><th>Nome Completo</th><th>Cosa Significa in Pratica & Unità</th></tr></thead>
+              <tbody>
+                <tr><td><strong>π</strong></td><td><strong>Pi Greco (≈ 3,1416)</strong></td><td>Costante geometrica del cerchio. Serve per calcolare aree e inerzie di tondi, perni e alberi.</td></tr>
+                <tr><td><strong>σ</strong> (sigma)</td><td><strong>Tensione Normale [MPa]</strong></td><td>Sforzo che <strong>tira</strong> o <strong>schiaccia</strong> perpendicolarmente la sezione (<code>1 MPa = 1 N/mm²</code>).</td></tr>
+                <tr><td><strong>τ</strong> (tau)</td><td><strong>Tensione Tangenziale [MPa]</strong></td><td>Sforzo che <strong>taglia</strong> (forbice) o <strong>torce</strong> parallelamente alla sezione. Limite materiale: <code>τ_amm ≈ 0,58 · Rp0,2 / CS</code>.</td></tr>
+                <tr><td><strong>σ_id</strong></td><td><strong>Tensione Ideale (Von Mises)</strong></td><td>Numero unico che fonde insieme <code>σ</code> e <code>τ</code> quando ci sono più forze: <code>σ_id = √(σ² + 3·τ²)</code>.</td></tr>
+                <tr><td><strong>Rp0,2</strong></td><td><strong>Carico di Snervamento [MPa]</strong></td><td><strong>"Punto di non ritorno"</strong> (Resistenza di Proporzionalità allo 0,2%): sotto torna come una molla, sopra resta piegato per sempre!</td></tr>
+                <tr><td><strong>Rm</strong></td><td><strong>Carico di Rottura [MPa]</strong></td><td>Sforzo massimo oltre il quale il pezzo <strong>si spezza</strong> in due.</td></tr>
+                <tr><td><strong>E</strong></td><td><strong>Modulo Elastico (Young) [MPa]</strong></td><td>Misura la <strong>rigidezza</strong> del materiale (quanto poco flette). Acciaio = <code>210.000 MPa</code> (uguale per tutti gli acciai!); Alluminio = <code>70.000 MPa</code> (flette 3 volte di più).</td></tr>
+                <tr><td><strong>CS</strong></td><td><strong>Coefficiente di Sicurezza</strong></td><td>Numero per cui dividi il limite del materiale per stare tranquillo (es. <code>CS = 2 ÷ 3</code> carichi statici, <code>CS = 4 ÷ 5</code> urti/fatica).</td></tr>
+                <tr><td><strong>p_amm</strong></td><td><strong>Pressione di Rifollamento [MPa]</strong></td><td>Pressione limite prima che un perno duro schiacci e <strong>ovalizzi il foro</strong> della piastra (tipicamente <code>80–120 MPa</code> su acciaio).</td></tr>
+                <tr><td><strong>μ</strong> (mu)</td><td><strong>Coefficiente d'Attrito</strong></td><td>Resistenza allo scivolamento tra due superfici schiacciate (Acciaio/Acciaio pulito <code>μ ≈ 0,15</code>; unto <code>0,10</code>).</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- COLONNA 2: FORZE, MOMENTI & GEOMETRIA DELLE SEZIONI -->
+          <div>
+            <h3 style="color:#86efac;">B. Forze, Momenti & Grandezze Geometriche (A, W, J)</h3>
+            <table class="th-table">
+              <thead><tr><th>Simbolo</th><th>Nome Completo</th><th>Cosa Significa & Formula Esplicita</th></tr></thead>
+              <tbody>
+                <tr><td><strong>N, F, T</strong></td><td><strong>Forze [N] (Newton)</strong></td><td><code>N</code> = forza assiale (tira/spinge); <code>T</code> = forza di taglio; <code>F</code> = forza generica. <em>Conversione:</em> <code>1 kg ≈ 9,81 N</code> (circa 10 N).</td></tr>
+                <tr><td><strong>Mf</strong></td><td><strong>Momento Flettente [N·mm]</strong></td><td>Effetto leva che piega il pezzo: <code>Mf = F × L</code> (Forza × Braccio di leva).</td></tr>
+                <tr><td><strong>Mt</strong></td><td><strong>Momento Torcente (Coppia)</strong></td><td>Coppia che fa ruotare/torcere un albero. <em>Attenzione unità:</em> <code>1 N·m = 1.000 N·mm</code>!</td></tr>
+                <tr><td><strong>f</strong></td><td><strong>Freccia Elastica [mm]</strong></td><td>Di quanti millimetri si sposta/inflette la punta sotto carico (es. mensola: <code>f = (F·L³) / (3·E·J)</code>).</td></tr>
+                <tr><td><strong>A</strong></td><td><strong>Area della Sezione [mm²]</strong></td><td>Superficie resistente tagliata.<br>• Rettangolo: <code>A = b × h</code><br>• Tondo pieno: <code>A = (π × d²) / 4 = 0,7854 × d²</code><br>• Nocciolo vite: <code>As = 0,7854 × (d - 0,9382 × passo)²</code></td></tr>
+                <tr><td><strong>Wf</strong></td><td><strong>Modulo Resistenza Flessione [mm³]</strong></td><td>Misura quanto una sezione resiste alla <strong>rottura per flessione</strong>.<br>• Rettangolo: <code>Wf = (b × h²) / 6</code><br>• Tondo pieno: <code>Wf = (π × d³) / 32 ≈ 0,098 × d³</code></td></tr>
+                <tr><td><strong>Wt</strong></td><td><strong>Modulo Resistenza Torsione [mm³]</strong></td><td>Misura quanto un albero resiste alla <strong>torsione</strong>.<br>• Tondo pieno: <code>Wt = (π × d³) / 16 ≈ 0,196 × d³</code></td></tr>
+                <tr><td><strong>J</strong></td><td><strong>Momento d'Inerzia [mm⁴]</strong></td><td>Misura la <strong>rigidezza geometrica</strong> (quanto poco flette o svergola!).<br>• Rettangolo: <code>J = (b × h³) / 12</code><br>• Tondo pieno: <code>J = (π × d⁴) / 64 ≈ 0,049 × d⁴</code></td></tr>
+                <tr><td><strong>K</strong></td><td><strong>Fattore Vincolo (Eulero)</strong></td><td>Corregge la lunghezza nel carico di punta: <code>0,7</code> (flangiato + guidato), <code>1,0</code> (cerniera-cerniera), <code>2,0</code> (punta libera).</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- RIEPILOGO RAPIDO TUTTE LE FORMULE DI VERIFICA IN UN COLPO D'OCCHIO -->
+        <div class="formula-box" style="margin-top:6px;">
+          <div class="f-title">C. Specchietto Riepilogativo di Tutte le Formule delle 6 Sollecitazioni + Viti:</div>
+          <div class="f-why" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(290px, 1fr)); gap:8px;">
+            <div>• <strong>1. Trazione:</strong> <code>σ = N / A &le; Rp0,2 / CS</code> &nbsp;|&nbsp; Allungamento: <code>ΔL = (N·L)/(E·A)</code></div>
+            <div>• <strong>2. Carico di Punta:</strong> <code>F_crit = (π² · E · J) / (K · L)²</code> &nbsp;(serve <code>F_crit / F &ge; 2,5</code>)</div>
+            <div>• <strong>3. Taglio Puro:</strong> <code>τ = T / (n · A) &le; 0,58 · Rp0,2 / CS</code> &nbsp;(<code>n=2</code> forcella)</div>
+            <div>• <strong>4. Flessione & Freccia:</strong> <code>σ_f = Mf / Wf</code> &nbsp;|&nbsp; <code>f = (F · L³) / (3 · E · J)</code></div>
+            <div>• <strong>5. Torsione:</strong> <code>τ_t = Mt / Wt</code> &nbsp;(ricorda <code>Mt</code> in <strong>N·mm</strong>!)</div>
+            <div>• <strong>6. Rifollamento Foro:</strong> <code>p = F / (d · s) &le; p_amm</code></div>
+            <div>• <strong>7. Precarico & Serraggio Vite:</strong> <code>Fv = 0,70 · Rp0,2 · As</code> &nbsp;|&nbsp; <code>Ms = 0,20 · Fv · d</code></div>
+            <div>• <strong>8. Tenuta Laterale Attrito:</strong> <code>F_attrito = Fv · n_viti · μ</code></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <div class="grid-3">
       <!-- 1. TRAZIONE -->
       <div class="card">
@@ -1174,11 +1245,12 @@
   <div id="t_ver" class="tab">
     <div class="card">
       <h2>Registro Versioni & Aggiornamenti</h2>
-      <div class="ver-row"><strong style="color:#86efac;">v15.0 (Attuale) — Allenamento Passo-Passo Dedicato per Ogni Singola Sollecitazione</strong><div class="soll-desc">Aggiunto sotto ciascuna delle 6 sollecitazioni nell'Atlante il pulsante "🎯 Allenati Passo-Passo" che apre una simulazione guidata step-by-step (dall'area/inerzia fino al verdetto finale) con possibilità di cambiare i numeri per esercitarsi all'infinito.</div></div>
-      <div class="ver-row"><strong style="color:#86efac;">v14.0 — Grafici Dinamici Live, Palestra Interattiva & Ragionamento Senza Formule</strong><div class="soll-desc">Aggiunti grafici SVG dinamici in tempo reale su Calcoli Facili (Viti e Perni) e Più Forze Insieme, Palestra Interattiva, spiegazione formula della Potenza (C = 9550·P/n) e Guida per ragionare senza formule.</div></div>
-      <div class="ver-row"><strong style="color:#86efac;">v13.0 — Prontuario Standard Officina & Guida Completa Saldature / Simboli ISO 2553</strong><div class="soll-desc">Aggiunta scheda Standard Officina (Viti TCEI, linguette, Seeger, lamiere, Gas) e scheda Saldature & Simboli ISO 2553.</div></div>
-      <div class="ver-row"><strong style="color:#86efac;">v12.0 — Sollecitazioni Composte (Più Forze Insieme) & Guida Vincoli / FEM</strong><div class="soll-desc">Aggiunta scheda Più Forze Insieme (Von Mises) e Guida Vincoli & FEM, oltre al Focus completo sulle Cianfrinatrici.</div></div>
-      <div class="ver-row"><strong style="color:#86efac;">v1.0 – v11.0 — Manuale Nozionistico, Atlante Visivo & Banco Prova</strong><div class="soll-desc">Implementazione moduli di calcolo, sandbox drag & drop, atlante SVG e finestre esercizi svolti.</div></div>
+      <div class="ver-row"><strong style="color:#86efac;">v16.0 (Attuale) — Legenda Generale Completa di Simboli, Termini e Formule</strong><div class="soll-desc">Aggiunta all'inizio della scheda Atlante Sollecitazioni la "Legenda Generale Salva-Vita" con tutte le lettere greche (π, σ, τ, μ), proprietà dei materiali (snervamento Rp0,2, rottura Rm, modulo elastico E, coefficiente di sicurezza CS, rifollamento p_amm), grandezze geometriche (A, Wf, Wt, J, K) e specchietto riepilogativo di tutte le formule.</div></div>
+      <div class="ver-row"><strong style="color:#86efac;">v15.0 — Allenamento Passo-Passo Dedicato per Ogni Singola Sollecitazione</strong><div class="soll-desc">Aggiunto sotto ciascuna delle 6 sollecitazioni nell'Atlante il pulsante "🎯 Allenati Passo-Passo" che apre una simulazione guidata step-by-step (dall'area/inerzia fino al verdetto finale) con possibilità di cambiare i numeri per esercitarsi all'infinito.</div></div>
+      <div class="ver-row"><strong style="color:#86efac;">v14.0 — Grafici Dinamici Live, Palestra Interattiva & Ragionamento Senza Formule</strong><div class="soll-desc">Aggiunti grafici SVG dinamici in tempo reale su Calcoli Facili (Viti e Perni) e Più Forze Insieme, aggiunta la Palestra Interattiva di Allenamento (8 casi reali d'officina/colloquio con feedback sul perché fisico), spiegazione completa della formula della Potenza (C = 9550·P/n) e la Guida per ragionare al colloquio anche senza ricordare le formule.</div></div>
+      <div class="ver-row"><strong style="color:#86efac;">v13.0 — Sollecitazioni Composte (Più Forze Insieme) & Guida Vincoli / FEM</strong><div class="soll-desc">Aggiunta scheda "⚡ Più Forze Insieme (Von Mises)" con metodo di sovrapposizione degli effetti passo-passo (trazione + flessione + taglio + torsione), aggiunta scheda "⚓ Guida Vincoli & FEM" (Incastro, Cerniera, Carrello, Battuta piana e regole per impostarli in ufficio tecnico e nelle simulazioni) e integrato il Focus completo sulle Cianfrinatrici.</div></div>
+      <div class="ver-row"><strong style="color:#86efac;">v10.0 – v11.0 — Ragionamento Esplicito, Formula Area Nocciolo As & Kit Colloquio Cianfrinatrici</strong><div class="soll-desc">Aggiunti nei Calcoli Facili il box "Ragionamento Fisico", la formula ISO esplicita per l'area resistente As, la sezione cianfrinatrici e 12 domande/risposte simulate.</div></div>
+      <div class="ver-row"><strong style="color:#86efac;">v1.0 – v9.0 — Manuale Nozionistico, Atlante Visivo & Banco Prova</strong><div class="soll-desc">Implementazione moduli di calcolo, sandbox drag & drop, atlante SVG e finestre esercizi svolti.</div></div>
     </div>
   </div>
 </main>
@@ -1328,7 +1400,7 @@ function filterTheory(){
 }
 function setMat(){
   const m=MATS[document.getElementById('matSel').value];
-  if(m){ document.getElementById('m_rp').value=m[0]; document.getElementById('m_rm').value=m[1]; document.getElementById('m_e').value=m[2]; document.getElementById('m_p').value=m[3]; calcAll(); }
+  if(m){ document.getElementById('m_rp').value=m[0]; document.getElementById('m_rm').value=m[1]; document.getElementById('m_e').value=m[2]; document.getElementById('m_p').value=m[3]; calcAll(); renderTraining(); }
 }
 
 function calcEasy(){
@@ -1451,7 +1523,7 @@ function calcComp(){
     const h = Math.max(1, +document.getElementById('cp_h').value || 20);
     A  = b * h;
     Wf = (b * h * h) / 6;
-    Wt = 0.208 * b * h * h;
+    Wt = 0.208 * b * h * h; // approssimazione pratica rettangolo
     descSez = `Rettangolo ${b}×${h} mm (A=${A.toFixed(0)} mm², Wf=${Wf.toFixed(0)} mm³)`;
   } else {
     const d = Math.max(1, +document.getElementById('cp_d').value || 25);
