@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Suite Dimensionamento Meccanico — Ufficio Tecnico (v16.1)</title>
+<title>Suite Dimensionamento Meccanico — Ufficio Tecnico (v16.2)</title>
 <style>
   :root { --bg:#0f172a; --panel:#1e293b; --light:#334155; --border:#475569; --text:#f8fafc; --muted:#94a3b8; --acc:#38bdf8; --ok:#22c55e; --warn:#f59e0b; --err:#ef4444; }
   * { box-sizing:border-box; font-family:'Segoe UI',Arial,sans-serif; }
@@ -82,7 +82,7 @@
 </head>
 <body>
 <header>
-  <h1>SUITE DIMENSIONAMENTO MECCANICO — UFFICIO TECNICO (v16.1)</h1>
+  <h1>SUITE DIMENSIONAMENTO MECCANICO — UFFICIO TECNICO (v16.2)</h1>
   <span style="color:#94a3b8;font-size:0.85rem;">Sollecitazioni Composte, Guida Vincoli & FEM, Calcoli Facili & Kit Colloquio • N, mm, MPa</span>
 </header>
 <nav>
@@ -93,12 +93,9 @@
   <button onclick="openTab('t_sald',this)" style="color:#fda4af;">🔥 Saldature & Simboli</button>
   <button onclick="openTab('t0',this)">0. Atlante + Calcoli Svolti</button>
   <button onclick="openTab('t_teoria',this)" style="color:#fcd34d;">📘 Definizioni & Colloquio</button>
-  <button onclick="openTab('t1',this)">1. Mensola a L + Giunto</button>
-  <button onclick="openTab('t2',this)">2. Giunto Avanzato</button>
-  <button onclick="openTab('t3',this)">3. Piastre & Tubolari</button>
-  <button onclick="openTab('t4',this)">4. Perni & Cilindri</button>
-  <button onclick="openTab('t5',this)">5. Banco Prova</button>
-  <button onclick="openTab('t_ver',this)">6. Versioni</button>
+  <button onclick="openTab('t1',this)">1. Mensole, Giunti, Tubolari & Cilindri</button>
+  <button onclick="openTab('t5',this)">2. Banco Prova</button>
+  <button onclick="openTab('t_ver',this)">3. Versioni</button>
 </nav>
 <main>
   <div class="mat-bar">
@@ -303,12 +300,23 @@
 
         <h3 style="margin-top:8px;">Inserisci le Forze che agiscono contemporaneamente:</h3>
         <div class="row">
-          <div><label>1. Forza Assiale N [N] (+ tira / - schiaccia)</label><input type="number" id="cp_N" value="8000" oninput="calcComp()"></div>
-          <div><label>2. Forza di Taglio Trasversale T [N]</label><input type="number" id="cp_T" value="5000" oninput="calcComp()"></div>
+          <div><label>1. Forza Assiale N [N] (+ tira / - schiaccia) <span id="cp_N_kg" style="color:#86efac; font-weight:bold;">(= 815 kg)</span></label><input type="number" id="cp_N" value="8000" oninput="calcComp()"></div>
+          <div><label>2. Forza di Taglio Trasversale T [N] <span id="cp_T_kg" style="color:#fca5a5; font-weight:bold;">(= 510 kg)</span></label><input type="number" id="cp_T" value="5000" oninput="calcComp()"></div>
         </div>
         <div class="row">
           <div><label>3. Braccio di Flessione L [mm] (Mf = T × L)</label><input type="number" id="cp_L" value="80" oninput="calcComp()"></div>
-          <div><label>4. Coppia Torcente Mt [N·m] (se ruota/torce)</label><input type="number" id="cp_Mt" value="0" oninput="calcComp()"></div>
+          <div><label>4. Coppia Torcente Mt [N·m] <span id="cp_Mt_kg" style="color:#d8b4fe; font-weight:bold;">(= 0 kg a 1 m)</span></label><input type="number" id="cp_Mt" value="0" oninput="calcComp()"></div>
+        </div>
+
+        <div style="background:#0f172a; border:1px solid #334155; border-radius:6px; padding:10px 12px; margin-top:10px; font-size:0.83rem; line-height:1.45;">
+          <strong style="color:#fcd34d;">Riferimenti Pratici: Quanta forza fa una persona? (Clicca per provare)</strong><br>
+          <span style="color:#94a3b8;">Regola veloce: <code>1 kg ≈ 9,81 N</code> (a mente <code>× 10</code>). Coppia: <code>10 kg</code> su leva da <code>0,5 m</code> = <code>~49 N·m</code>.</span>
+          <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:7px;">
+            <button type="button" class="btn-ex-sm" style="margin-top:0; border-color:#22c55e; color:#86efac;" onclick="setCompPreset(0, 200, 250, 0)">🤚 Spinta a mano (~20 kg = 200 N)</button>
+            <button type="button" class="btn-ex-sm" style="margin-top:0; border-color:#38bdf8; color:#7dd3fc;" onclick="setCompPreset(0, 450, 300, 135)">🔧 Forza su leva/chiave (~45 kg = 450 N, L=300)</button>
+            <button type="button" class="btn-ex-sm" style="margin-top:0; border-color:#f59e0b; color:#fcd34d;" onclick="setCompPreset(300, 900, 400, 360)">💪 Leva pesante con tubo (~90 kg = 900 N)</button>
+            <button type="button" class="btn-ex-sm" style="margin-top:0; border-color:#ef4444; color:#fca5a5;" onclick="setCompPreset(1000, 2500, 150, 0)">💥 Urto / Blocco battuta (~250 kg = 2500 N)</button>
+          </div>
         </div>
 
         <div class="reason-box">
@@ -1191,49 +1199,47 @@
     </div>
   </div>
 
-  <!-- TAB 1, 2, 3, 4, 5, 6 -->
+  <!-- TAB 1 UNIFICATO (Mensola a L + Giunto, Giunto Avanzato, Piastre & Tubolari, Perni & Cilindri) -->
   <div id="t1" class="tab">
+    <div style="margin-bottom:12px; color:#cbd5e1; font-size:0.92rem;">
+      <strong>Calcolatori Strutturali & Attuatori Unificati:</strong> Tutti i moduli di verifica rapida (Mensola a L + Giunto, Giunto Piastra-su-Piastra, Piastre & Tubolari, Perni & Cilindri) raccolti in un'unica schermata, uno sotto l'altro.
+    </div>
+
     <div class="grid">
       <div class="card">
-        <h2>Geometria Staffa a L, Prolunga e Viti</h2>
+        <h2>1. Geometria Staffa a L, Prolunga e Viti</h2>
         <div class="row"><div><label>Larghezza piastre b [mm]</label><input type="number" id="cj_b" value="40" oninput="calcCJ()"></div><div><label>Forza in punta F [N]</label><input type="number" id="cj_F" value="1000" oninput="calcCJ()"></div></div>
         <div class="row"><div><label>Spessore Staffa a L s1 [mm]</label><input type="number" id="cj_s1" value="10" oninput="calcCJ()"></div><div><label>Spessore Prolunga s2 [mm]</label><input type="number" id="cj_s2" value="10" oninput="calcCJ()"></div></div>
         <div class="row"><div><label>Sbalzo totale L_tot [mm]</label><input type="number" id="cj_Ltot" value="150" oninput="calcCJ()"></div><div><label>Sovrapposizione L_ov [mm]</label><input type="number" id="cj_Lov" value="45" oninput="calcCJ()"></div></div>
         <div class="row"><div><label>Viti giunto centrale</label><select id="cj_vg" onchange="calcCJ()"><option value="5">M5</option><option value="6" selected>M6</option><option value="8">M8</option><option value="10">M10</option></select></div><div><label>N° viti / Interasse [mm]</label><div style="display:flex;gap:6px;"><input type="number" id="cj_ng" value="2" oninput="calcCJ()"><input type="number" id="cj_passo" value="15" oninput="calcCJ()"></div></div></div>
         <div class="row"><div><label>Distanza vite-fulcro 'a' [mm]</label><input type="number" id="cj_a" value="12" oninput="calcCJ()"></div><div><label>Viti parete / Braccio h_m [mm]</label><div style="display:flex;gap:6px;"><select id="cj_vm" onchange="calcCJ()"><option value="6" selected>2x M6</option><option value="8">2x M8</option><option value="10">2x M10</option></select><input type="number" id="cj_hm" value="35" oninput="calcCJ()"></div></div></div>
       </div>
-      <div class="card"><h2>Schema e Diagnosi Completa</h2><div class="svg-box" id="cj_svg"></div><pre id="cj_out"></pre></div>
+      <div class="card"><h2>Schema e Diagnosi Completa (Staffa a L)</h2><div class="svg-box" id="cj_svg"></div><pre id="cj_out"></pre></div>
     </div>
-  </div>
 
-  <div id="t2" class="tab">
-    <div class="grid">
+    <div class="grid" style="margin-top:16px;">
       <div class="card">
-        <h2>Giunto Bullonato Piastra-su-Piastra</h2>
+        <h2>2. Giunto Bullonato Piastra-su-Piastra</h2>
         <div class="row"><div><label>Vite / Classe</label><div style="display:flex;gap:6px;"><select id="j_v" onchange="calcJ()"><option value="8">M8</option><option value="10">M10</option><option value="12" selected>M12</option><option value="16">M16</option></select><select id="j_cl" onchange="calcJ()"><option value="640">8.8</option><option value="900" selected>10.9</option><option value="1080">12.9</option></select></div></div><div><label>N° Viti / Interasse p [mm]</label><div style="display:flex;gap:6px;"><input type="number" id="j_nv" value="4" oninput="calcJ()"><input type="number" id="j_p" value="100" oninput="calcJ()"></div></div></div>
         <div class="row"><div><label>Taglio Laterale Ft [N]</label><input type="number" id="j_ft" value="25000" oninput="calcJ()"></div><div><label>Altezza Ft 'h' [mm]</label><input type="number" id="j_h" value="60" oninput="calcJ()"></div></div>
         <div class="row"><div><label>Trazione Assiale Fa [N]</label><input type="number" id="j_fa" value="4000" oninput="calcJ()"></div><div><label>N° Spine / Ø Spina [mm]</label><div style="display:flex;gap:6px;"><input type="number" id="j_nsp" value="2" oninput="calcJ()"><input type="number" id="j_dsp" value="10" oninput="calcJ()"></div></div></div>
       </div>
       <div class="card"><h2>Schema Giunto & Risultati</h2><div class="svg-box" id="j_svg"></div><pre id="j_out"></pre></div>
     </div>
-  </div>
 
-  <div id="t3" class="tab">
-    <div class="grid">
+    <div class="grid" style="margin-top:16px;">
       <div class="card">
-        <h2>Flessione & Freccia (Piena o Tubolare Cavo)</h2>
+        <h2>3. Flessione & Freccia (Piena o Tubolare Cavo)</h2>
         <div class="row"><div><label>Tipo Sezione</label><select id="p_sez" onchange="calcP()"><option value="piena">Piastra Piena (B × H)</option><option value="tubo">Tubolare Cavo (B × H × s)</option></select></div><div><label>Forza F [N]</label><input type="number" id="p_F" value="25000" oninput="calcP()"></div></div>
         <div class="row"><div><label>Sbalzo L [mm]</label><input type="number" id="p_L" value="120" oninput="calcP()"></div><div><label>Spessore parete s [mm]</label><input type="number" id="p_s" value="4" oninput="calcP()"></div></div>
         <div class="row"><div><label>Larghezza B [mm]</label><input type="number" id="p_B" value="100" oninput="calcP()"></div><div><label>Altezza H [mm]</label><input type="number" id="p_H" value="35" oninput="calcP()"></div></div>
       </div>
       <div class="card"><h2>Schema Flessione & Risultati</h2><div class="svg-box" id="p_svg"></div><pre id="p_out"></pre></div>
     </div>
-  </div>
 
-  <div id="t4" class="tab">
-    <div class="grid">
+    <div class="grid" style="margin-top:16px;">
       <div class="card">
-        <h2>Perno & Cilindro</h2>
+        <h2>4. Perno & Cilindro</h2>
         <div class="row"><div><label>Forza Perno [N] / Ø [mm]</label><div style="display:flex;gap:6px;"><input type="number" id="pc_Fp" value="40000" oninput="calcPC()"><input type="number" id="pc_dp" value="22" oninput="calcPC()"></div></div><div><label>Spessore supporto s [mm]</label><input type="number" id="pc_sp" value="25" oninput="calcPC()"></div></div>
         <div class="row"><div><label>Alesaggio D [mm] / Stelo d [mm]</label><div style="display:flex;gap:6px;"><input type="number" id="pc_D" value="125" oninput="calcPC()"><input type="number" id="pc_d" value="32" oninput="calcPC()"></div></div><div><label>Pressione [bar] / Corsa L [mm]</label><div style="display:flex;gap:6px;"><input type="number" id="pc_P" value="6" oninput="calcPC()"><input type="number" id="pc_L" value="350" oninput="calcPC()"></div></div></div>
       </div>
@@ -1263,7 +1269,8 @@
   <div id="t_ver" class="tab">
     <div class="card">
       <h2>Registro Versioni & Aggiornamenti</h2>
-      <div class="ver-row"><strong style="color:#86efac;">v16.1 (Attuale) — Scelta Libera Diametro Vite (M3–M30) & Passo Filetto</strong><div class="soll-desc">Nella scheda "★ Calcoli Facili (Viti & Perni)" la scelta della vite è stata separata in due selettori indipendenti: diametro nominale ISO metrico (da M3 a M30) e passo del filetto (passo grosso standard, passi fini/extrafini ISO per ciascun diametro, più opzione passo personalizzato).</div></div>
+      <div class="ver-row"><strong style="color:#86efac;">v16.2 (Attuale) — Verifica Von Mises con Riferimenti in kg & Schede Strutturali Unificate</strong><div class="soll-desc">Nella scheda "⚡ Più Forze Insieme (Von Mises)" aggiunta la conversione istantanea N → kg su input, output e grafico SVG, corretto il modulo torsionale Wt per sezioni rettangolari con qualsiasi rapporto b/h e aggiunti i riferimenti pratici sulle forze umane/d'officina cliccabili (spinta a mano, leva/chiave, leva con tubo, urto). Inoltre le 4 schede (Mensola a L + Giunto, Giunto Avanzato, Piastre & Tubolari, Perni & Cilindri) sono state unite in un'unica scheda impilata.</div></div>
+      <div class="ver-row"><strong style="color:#86efac;">v16.1 — Scelta Libera Diametro Vite (M3–M30) & Passo Filetto</strong><div class="soll-desc">Nella scheda "★ Calcoli Facili (Viti & Perni)" la scelta della vite è stata separata in due selettori indipendenti: diametro nominale ISO metrico (da M3 a M30) e passo del filetto (passo grosso standard, passi fini/extrafini ISO per ciascun diametro, più opzione passo personalizzato).</div></div>
       <div class="ver-row"><strong style="color:#86efac;">v16.0 — Legenda Generale Completa di Simboli, Termini e Formule</strong><div class="soll-desc">Aggiunta all'inizio della scheda Atlante Sollecitazioni la "Legenda Generale Salva-Vita" con tutte le lettere greche (π, σ, τ, μ), proprietà dei materiali (snervamento Rp0,2, rottura Rm, modulo elastico E, coefficiente di sicurezza CS, rifollamento p_amm), grandezze geometriche (A, Wf, Wt, J, K) e specchietto riepilogativo di tutte le formule.</div></div>
       <div class="ver-row"><strong style="color:#86efac;">v15.0 — Allenamento Passo-Passo Dedicato per Ogni Singola Sollecitazione</strong><div class="soll-desc">Aggiunto sotto ciascuna delle 6 sollecitazioni nell'Atlante il pulsante "🎯 Allenati Passo-Passo" che apre una simulazione guidata step-by-step (dall'area/inerzia fino al verdetto finale) con possibilità di cambiare i numeri per esercitarsi all'infinito.</div></div>
       <div class="ver-row"><strong style="color:#86efac;">v14.0 — Grafici Dinamici Live, Palestra Interattiva & Ragionamento Senza Formule</strong><div class="soll-desc">Aggiunti grafici SVG dinamici in tempo reale su Calcoli Facili (Viti e Perni) e Più Forze Insieme, aggiunta la Palestra Interattiva di Allenamento (8 casi reali d'officina/colloquio con feedback sul perché fisico), spiegazione completa della formula della Potenza (C = 9550·P/n) e la Guida per ragionare al colloquio anche senza ricordare le formule.</div></div>
@@ -1573,6 +1580,14 @@ function calcEasy(){
   </svg>`;
 }
 
+function setCompPreset(N, T, L, Mt){
+  document.getElementById('cp_N').value = N;
+  document.getElementById('cp_T').value = T;
+  document.getElementById('cp_L').value = L;
+  document.getElementById('cp_Mt').value = Mt;
+  calcComp();
+}
+
 function calcComp(){
   const sez = document.getElementById('cp_sez').value;
   document.getElementById('cp_dim_rett').style.display  = (sez === 'rett')  ? 'grid' : 'none';
@@ -1585,14 +1600,25 @@ function calcComp(){
   const L  = Math.max(0, +document.getElementById('cp_L').value || 0);
   const Mt_nm = +document.getElementById('cp_Mt').value || 0;
 
+  const N_kg  = Math.round(N / 9.81);
+  const T_kg  = Math.round(T / 9.81);
+  const Mt_kg_1m = (Math.abs(Mt_nm) / 9.81).toFixed(1);
+  const Mt_kg_100mm = Math.round((Math.abs(Mt_nm) / 0.1) / 9.81);
+  document.getElementById('cp_N_kg').innerText  = `(= ${N_kg >= 0 ? '+' : ''}${N_kg} kg)`;
+  document.getElementById('cp_T_kg').innerText  = `(= ${T_kg} kg)`;
+  document.getElementById('cp_Mt_kg').innerText = Mt_nm === 0 ? `(= 0 kg)` : `(= ${Mt_kg_1m} kg su 1m | ${Mt_kg_100mm} kg su 100mm)`;
+
   let A = 1, Wf = 1, Wt = 1, descSez = "";
   if(sez === 'rett'){
     const b = Math.max(1, +document.getElementById('cp_b').value || 50);
     const h = Math.max(1, +document.getElementById('cp_h').value || 20);
+    const longSide = Math.max(b, h);
+    const shortSide = Math.min(b, h);
+    const c2 = 1 / (3 + 1.8 * (shortSide / longSide));
     A  = b * h;
     Wf = (b * h * h) / 6;
-    Wt = 0.208 * b * h * h; // approssimazione pratica rettangolo
-    descSez = `Rettangolo ${b}×${h} mm (A=${A.toFixed(0)} mm², Wf=${Wf.toFixed(0)} mm³)`;
+    Wt = c2 * longSide * shortSide * shortSide;
+    descSez = `Rettangolo ${b}×${h} mm (A=${A.toFixed(0)} mm², Wf=${Wf.toFixed(0)} mm³, Wt=${Wt.toFixed(0)} mm³)`;
   } else {
     const d = Math.max(1, +document.getElementById('cp_d').value || 25);
     A  = (Math.PI * d * d) / 4;
@@ -1617,6 +1643,8 @@ function calcComp(){
 
   let out = `=== PROCEDIMENTO PASSO-PASSO (${descSez}) ===
 `;
+  out += `CARICHI APPLICATI: N = ${N} N (${N_kg} kg) | T = ${T} N (${T_kg} kg) | L = ${L} mm | Mt = ${Mt_nm} N·m
+\n`;
   out += `PASSO 1 — Calcolo Tensioni Normali (σ — tirano/piegano):
 `;
   out += `• Da forza assiale (σ_N = |N|/A)  : ${sig_N.toFixed(1)} MPa
@@ -1629,7 +1657,7 @@ function calcComp(){
 
   out += `PASSO 2 — Calcolo Tensioni Tangenziali (τ — tagliano/torcono):
 `;
-  out += `• Da taglio diretto (τ_T = T / A) : ${tau_T.toFixed(1)} MPa
+  out += `• Da taglio diretto medio (T / A) : ${tau_T.toFixed(1)} MPa
 `;
   out += `• Da torsione (τ_Mt = Mt / Wt)    : ${tau_Mt.toFixed(1)} MPa
 `;
@@ -1656,9 +1684,9 @@ function calcComp(){
   const hDraw = sez === 'rett' ? Math.min(48, Math.max(16, (+document.getElementById('cp_h').value || 20) * 1.1)) : Math.min(48, Math.max(16, (+document.getElementById('cp_d').value || 25) * 1.1));
   const yTop = 75 - hDraw / 2;
   const nArrow = N !== 0 ? (N > 0
-    ? `<line x1="278" y1="75" x2="345" y2="75" stroke="#22c55e" stroke-width="3"/><polygon points="350,75 340,70 340,80" fill="#22c55e"/><text x="315" y="64" fill="#86efac" font-size="10" font-weight="bold" text-anchor="middle">+N=${N}N</text>`
-    : `<line x1="350" y1="75" x2="283" y2="75" stroke="#f59e0b" stroke-width="3"/><polygon points="278,75 288,70 288,80" fill="#f59e0b"/><text x="315" y="64" fill="#fcd34d" font-size="10" font-weight="bold" text-anchor="middle">-N=${N}N</text>`) : '';
-  const tArrow = T !== 0 ? `<line x1="270" y1="14" x2="270" y2="${yTop - 4}" stroke="#ef4444" stroke-width="3"/><polygon points="270,${yTop} 265,${yTop-9} 275,${yTop-9}" fill="#ef4444"/><text x="270" y="11" fill="#fca5a5" font-size="10" font-weight="bold" text-anchor="middle">T=${T}N (L=${L}mm)</text>` : '';
+    ? `<line x1="278" y1="75" x2="345" y2="75" stroke="#22c55e" stroke-width="3"/><polygon points="350,75 340,70 340,80" fill="#22c55e"/><text x="315" y="64" fill="#86efac" font-size="9.5" font-weight="bold" text-anchor="middle">+N=${N}N (${N_kg}kg)</text>`
+    : `<line x1="350" y1="75" x2="283" y2="75" stroke="#f59e0b" stroke-width="3"/><polygon points="278,75 288,70 288,80" fill="#f59e0b"/><text x="315" y="64" fill="#fcd34d" font-size="9.5" font-weight="bold" text-anchor="middle">N=${N}N (${N_kg}kg)</text>`) : '';
+  const tArrow = T !== 0 ? `<line x1="270" y1="14" x2="270" y2="${yTop - 4}" stroke="#ef4444" stroke-width="3"/><polygon points="270,${yTop} 265,${yTop-9} 275,${yTop-9}" fill="#ef4444"/><text x="270" y="11" fill="#fca5a5" font-size="9.5" font-weight="bold" text-anchor="middle">T=${T}N (${T_kg}kg) • L=${L}mm</text>` : '';
   const mtArrow = Mt_nm !== 0 ? `<path d="M 292 98 A 14 14 0 1 1 292 126" fill="none" stroke="#a855f7" stroke-width="2.5"/><polygon points="292,129 287,121 296,122" fill="#a855f7"/><text x="342" y="116" fill="#d8b4fe" font-size="10" font-weight="bold">Mt=${Mt_nm}Nm</text>` : '';
 
   document.getElementById('cp_svg').innerHTML = `<svg width="420" height="150" viewBox="0 0 420 150">
