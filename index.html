@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Suite Dimensionamento Meccanico — Ufficio Tecnico (v16.4)</title>
+<title>Suite Dimensionamento Meccanico — Ufficio Tecnico (v16.5)</title>
 <style>
   :root { --bg:#0f172a; --panel:#1e293b; --light:#334155; --border:#475569; --text:#f8fafc; --muted:#94a3b8; --acc:#38bdf8; --ok:#22c55e; --warn:#f59e0b; --err:#ef4444; }
   * { box-sizing:border-box; font-family:'Segoe UI',Arial,sans-serif; }
@@ -88,7 +88,7 @@
 </head>
 <body>
 <header>
-  <h1>SUITE DIMENSIONAMENTO MECCANICO — UFFICIO TECNICO (v16.4)</h1>
+  <h1>SUITE DIMENSIONAMENTO MECCANICO — UFFICIO TECNICO (v16.5)</h1>
   <span style="color:#94a3b8;font-size:0.85rem;">Sollecitazioni Composte, Guida Vincoli & FEM, Calcoli Facili & Kit Colloquio • N, mm, MPa</span>
 </header>
 <nav>
@@ -218,17 +218,19 @@
         </div>
 
         <div class="formula-box">
-          <div class="f-title">Tutte le Formule Esplicite per farle a mano:</div>
+          <div class="f-title">Tutte le Formule Esplicite per farle a mano (e perché ci sono questi numeri):</div>
           <div class="f-why">
             • <strong>1. Formula Area Resistente del Nocciolo (ISO 898-1):</strong><br>
-              <code>As = (π / 4) × (d - 0,9382 × passo)²</code><br>
-              <span style="color:#94a3b8;font-size:0.8rem;">(dove <code>d</code> è il diametro nominale e <code>passo</code> è il passo del filetto: es. M6 ha d=6 mm e passo=1 mm &rarr; 0,7854 × (6 - 0,9382)² = 20,1 mm²).</span><br>
-            • <strong>2. Formula Precarico Singola Vite (al 70% dello snervamento):</strong><br>
+              <code>As = (π / 4) × (d - 0,9382 × passo)² = 0,7854 × (d - 0,9382 × passo)²</code><br>
+              <span style="color:#94a3b8;font-size:0.8rem;">• <strong>Perché 0,7854?</strong> È semplicemente <code>π / 4</code> (<code>3,1416 ÷ 4</code>): l'area del cerchio è <code>π·r² = π·(d/2)² = (π/4)·d² = 0,7854·d²</code>.<br>• <strong>Perché 0,9382 × passo?</strong> È il fattore geometrico della norma ISO 898-1 per togliere la profondità del filetto triangolare e trovare il diametro medio resistente del nocciolo.</span><br>
+            • <strong>2. Formula Precarico Singola Vite:</strong><br>
               <code>Fv = 0,70 × Rp0,2 × As</code> &nbsp;|&nbsp; <strong>Totale n viti:</strong> <code>Fv_tot = Fv × n_viti</code><br>
+              <span style="color:#94a3b8;font-size:0.8rem;">• <strong>Perché 0,70?</strong> La vite si stringe al <strong>70% dello snervamento</strong> per avere un margine del 30% contro rotture o allungamenti permanenti.</span><br>
             • <strong>3. Formula Coppia di Serraggio (Chiave Dinamometrica):</strong><br>
-              <code>Ms [N·m] = 0,20 × Fv [N] × d [m]</code> &nbsp;<span style="color:#94a3b8;font-size:0.8rem;">(ricorda: d in metri, es. M6 = 0,006 m!)</span><br>
+              <code>Ms [N·m] = 0,20 × Fv [N] × d [m]</code><br>
+              <span style="color:#94a3b8;font-size:0.8rem;">• <strong>Perché 0,20?</strong> È il fattore d'attrito medio (K) per viti in acciaio: circa l'85-90% della forza sulla chiave serve a vincere l'attrito tra filetti e sottotesta! (<code>d</code> va in metri: M6 = 0,006 m).</span><br>
             • <strong>4. Formula Tenuta Laterale ad Attrito (prima di scivolare):</strong><br>
-              <code>F_attrito = Fv_tot × μ</code> &nbsp;<span style="color:#94a3b8;font-size:0.8rem;">(dividi i Newton per 9,81 per ottenere i kg)</span>
+              <code>F_attrito = Fv_tot × μ</code> &nbsp;<span style="color:#94a3b8;font-size:0.8rem;">(dividi i Newton per <strong>9,81</strong> — accelerazione di gravità — per ottenere i kg)</span>
           </div>
           <button class="btn-ex-sm" onclick="openSolvedModal('vite')">📖 Apri Esempio Svolto con Numeri (2 Viti M6 10.9)</button>
         </div>
@@ -274,12 +276,12 @@
         </div>
 
         <div class="formula-box">
-          <div class="f-title">Tutte le Formule Esplicite per farle a mano:</div>
+          <div class="f-title">Tutte le Formule Esplicite per farle a mano (e perché ci sono questi numeri):</div>
           <div class="f-why">
             • <strong>1. Area della sezione circolare del perno:</strong><br>
-              <code>A = (π × d²) / 4 = 0,7854 × d²</code><br>
+              <code>A = (π × d²) / 4 = 0,7854 × d²</code> &nbsp;<span style="color:#94a3b8;font-size:0.8rem;">(<code>0,7854</code> è <code>π ÷ 4</code> per calcolare l'area del cerchio dal diametro)</span><br>
             • <strong>2. Tensione Ammissibile a Taglio del materiale (Criterio Von Mises):</strong><br>
-              <code>τ_amm = 0,58 × (Rp0,2 / CS)</code> &nbsp;<span style="color:#94a3b8;font-size:0.8rem;">(l'acciaio a taglio regge il 58% rispetto alla trazione; CS = 3)</span><br>
+              <code>τ_amm = 0,58 × (Rp0,2 / CS)</code> &nbsp;<span style="color:#94a3b8;font-size:0.8rem;">(<code>0,58 = 1/√3</code>: l'acciaio a taglio regge il 58% rispetto alla trazione; <code>CS = 3</code> è la sicurezza per urti/giochi)</span><br>
             • <strong>3. Carico Massimo al Taglio (F_taglio):</strong><br>
               <code>F_taglio = τ_amm × A × n_piani × n_perni</code> &nbsp;<span style="color:#94a3b8;font-size:0.8rem;">(n_piani = 2 se forcella, 1 se sbalzo)</span><br>
             • <strong>4. Carico Massimo del Foro a Rifollamento (F_foro):</strong><br>
@@ -1201,6 +1203,29 @@
         </div>
       </div>
     </div>
+
+    <!-- SEZIONE 4: DIZIONARIO DEI NUMERI MAGICI DELLA SUITE -->
+    <div class="card" style="margin-top:16px; border-color:#22c55e;">
+      <h2 style="color:#86efac;">4. Dizionario dei "Numeri Magici" della Suite (Cosa sono e Perché hanno quel valore)</h2>
+      <div style="font-size:0.86rem; color:#cbd5e1; margin-bottom:10px;">
+        Ogni volta che vedi un numero fisso dentro una formula in questa applicazione, qui trovi esattamente da dove nasce così non devi mai impararlo a memoria:
+      </div>
+      <table>
+        <thead><tr><th>Numero</th><th>Dove lo trovi</th><th>Da dove esce e Perché si usa</th></tr></thead>
+        <tbody>
+          <tr><td><strong>0,7854</strong></td><td>Area cerchio, Viti, Perni</td><td>È semplicemente <code>π ÷ 4</code> (<code>3,1416 ÷ 4 = 0,7854</code>). Poiché l'area è <code>π·r²</code> e il raggio <code>r = d/2</code>, viene <code>π·(d/2)² = (π/4)·d² = 0,7854·d²</code>.</td></tr>
+          <tr><td><strong>0,9382</strong></td><td>Area nocciolo vite <code>As</code></td><td>Fattore della norma <strong>ISO 898-1</strong> per il filetto metrico a 60°: sottrae la profondità del filetto dal diametro esterno per ottenere il diametro resistente reale.</td></tr>
+          <tr><td><strong>0,70</strong></td><td>Precarico vite <code>Fv</code></td><td>La vite si tira al <strong>70% del limite di snervamento</strong> (<code>Rp0,2</code>) per lasciarle un 30% di margine elastico contro rotture e carichi esterni.</td></tr>
+          <tr><td><strong>0,20</strong></td><td>Coppia serraggio <code>Ms</code></td><td>Fattore d'attrito globale (K): quando stringi una vite in acciaio, l'85-90% della forza sulla chiave vince l'attrito su filetto e sottotesta, solo il 10-15% tira la vite!</td></tr>
+          <tr><td><strong>0,58</strong></td><td>Taglio ammissibile <code>τ_amm</code></td><td>È <code>1 ÷ √3 = 0,577 ≈ 0,58</code> dal criterio di <strong>Von Mises</strong>: i metalli snervano al taglio a circa il 58% della resistenza che hanno a trazione.</td></tr>
+          <tr><td><strong>3</strong></td><td>Von Mises <code>√(σ² + 3τ²)</code></td><td>È <code>(√3)² = 3</code>: lo scorrimento di taglio distorce i cristalli del metallo √3 volte più della trazione pura, quindi pesa 3 volte dentro la radice quadrata.</td></tr>
+          <tr><td><strong>9,81</strong></td><td>Conversione <code>N ↔ kg</code></td><td>Accelerazione di gravità terrestre (<code>9,81 m/s²</code>): sulla Terra 1 kg di massa pesa esattamente 9,81 Newton (a mente usa <code>× 10</code> o <code>÷ 10</code>).</td></tr>
+          <tr><td><strong>6</strong> e <strong>12</strong></td><td>Rettangolo <code>Wf</code> e <code>J</code></td><td>Dall'integrale dell'area rispetto all'asse neutro: <code>J = b·h³/12</code>. Dividendo per la distanza massima dal centro (<code>h/2</code>) ottieni <code>Wf = (b·h³/12)÷(h/2) = b·h²/6</code>.</td></tr>
+          <tr><td><strong>64, 32, 16</strong></td><td>Albero tondo <code>J, Wf, Wt</code></td><td>Per il cerchio l'inerzia è <code>J = π·d⁴/64</code>; dividendo per il raggio <code>d/2</code> viene <code>Wf = π·d³/32</code>. Per torsione vale il doppio: <code>Wt = π·d³/16</code>.</td></tr>
+          <tr><td><strong>9550</strong></td><td>Coppia motore <code>C = 9550·P/n</code></td><td>Fattore di conversione tra <code>kW</code>, <code>giri/min (rpm)</code> e <code>N·m</code>: nasce da <code>(60 × 1000) ÷ (2 × π) = 9549,3 ≈ 9550</code>.</td></tr>
+        </tbody>
+      </table>
+    </div>
   </div>
 
 
@@ -1518,7 +1543,8 @@
   <div id="t_ver" class="tab">
     <div class="card">
       <h2>Registro Versioni & Aggiornamenti</h2>
-      <div class="ver-row"><strong style="color:#86efac;">v16.4 (Attuale) — Modalità "📚 Tutto in Una Scheda" per Ripasso Completo</strong><div class="soll-desc">Aggiunto nel menu principale il pulsante "📚 Tutto in Una Scheda" che apre tutte le sezioni teoriche e di calcolo una sotto l'altra in un'unica pagina continua (con barra di salto rapido in alto), evitando di dover cambiare scheda durante lo studio e il ripasso.</div></div>
+      <div class="ver-row"><strong style="color:#86efac;">v16.5 (Attuale) — Spiegazione di Tutti i "Numeri Magici" (0,7854, 0,9382, 0,58, 0,70, 0,20, ecc.)</strong><div class="soll-desc">Aggiunte spiegazioni immediate sul perché di ogni costante numerica direttamente nei calcoli di Viti & Perni (es. perché 0,7854 = π/4, 0,9382 da ISO 898-1, 0,58 = 1/√3, 0,70, 0,20) e aggiunto il "Dizionario dei Numeri Magici della Suite" nella scheda "📐 Baricentro, Asse Neutro & Diagrammi".</div></div>
+      <div class="ver-row"><strong style="color:#86efac;">v16.4 — Modalità "📚 Tutto in Una Scheda" per Ripasso Completo</strong><div class="soll-desc">Aggiunto nel menu principale il pulsante "📚 Tutto in Una Scheda" che apre tutte le sezioni teoriche e di calcolo una sotto l'altra in un'unica pagina continua (con barra di salto rapido in alto), evitando di dover cambiare scheda durante lo studio e il ripasso.</div></div>
       <div class="ver-row"><strong style="color:#86efac;">v16.3 — Nuova Scheda "📐 Baricentro, Asse Neutro & Diagrammi"</strong><div class="soll-desc">Aggiunta una scheda dedicata alle basi della meccanica spiegate in modo elementare per impostare i conti su carta: differenza tra Baricentro geometrico (G) e Centro di Massa (CM) con calcolatore interattivo a due materiali e grafico SVG live, spiegazione dell'Asse Neutro e del perché l'altezza h³ conta 100× di più (barra di piatto vs di taglio e travi a I), più i 3 diagrammi classici di Taglio (T) e Momento Flettente (Mf) con il metodo in 4 passi.</div></div>
       <div class="ver-row"><strong style="color:#86efac;">v16.2 — Verifica Von Mises con Riferimenti in kg & Schede Strutturali Unificate</strong><div class="soll-desc">Nella scheda "⚡ Più Forze Insieme (Von Mises)" aggiunta la conversione istantanea N → kg su input, output e grafico SVG, corretto il modulo torsionale Wt per sezioni rettangolari con qualsiasi rapporto b/h e aggiunti i riferimenti pratici sulle forze umane/d'officina cliccabili (spinta a mano, leva/chiave, leva con tubo, urto). Inoltre le 4 schede (Mensola a L + Giunto, Giunto Avanzato, Piastre & Tubolari, Perni & Cilindri) sono state unite in un'unica scheda impilata.</div></div>
       <div class="ver-row"><strong style="color:#86efac;">v16.1 — Scelta Libera Diametro Vite (M3–M30) & Passo Filetto</strong><div class="soll-desc">Nella scheda "★ Calcoli Facili (Viti & Perni)" la scelta della vite è stata separata in due selettori indipendenti: diametro nominale ISO metrico (da M3 a M30) e passo del filetto (passo grosso standard, passi fini/extrafini ISO per ciascun diametro, più opzione passo personalizzato).</div></div>
@@ -1580,7 +1606,7 @@ const SOLVED_EXAMPLES = {
     title: "Esercizio Svolto: Quanto reggono 2 Viti M6 (Classe 10.9)?",
     steps: [
       "<strong>Dati del problema:</strong> Hai 2 viti <strong>M6</strong> (diametro <code>d = 6 mm</code>, passo <code>p = 1,0 mm</code>) di classe <strong>10.9</strong> (<code>Rp0,2 = 900 MPa</code>) che fissano due piastre in acciaio pulito (<code>μ = 0,15</code>).",
-      "<strong>Passo 1 — Calcola l'Area Resistente del nocciolo (As) con la formula ISO:</strong><br><code>As = (3,1416 / 4) × (6 - 0,9382 × 1,0)² = 0,7854 × (5,0618)² = 20,1 mm²</code>.",
+      "<strong>Passo 1 — Calcola l'Area Resistente del nocciolo (As) con la formula ISO:</strong><br><code>As = (π / 4) × (d - 0,9382 × passo)² = 0,7854 × (6 - 0,9382 × 1,0)² = 20,1 mm²</code><br><span style='color:#94a3b8;font-size:0.85em;'>(Nota: 0,7854 è π÷4 per l'area del cerchio dal diametro; 0,9382×passo toglie la profondità del filetto ISO).</span>",
       "<strong>Passo 2 — Quanto tira OGNI vite quando la stringi (Precarico Fv):</strong><br>Si stringe al 70% dello snervamento:<br><code>Fv = 0,70 × 900 MPa × 20,1 mm² = 12.663 N</code> (circa <strong>1.290 kg</strong> per vite!).<br>Con <strong>2 viti</strong> schiacci le piastre con <code>2 × 12.663 = 25.326 N</code> (<strong>2.580 kg</strong>).",
       "<strong>Passo 3 — Coppia da impostare sulla chiave dinamometrica:</strong><br><code>Ms = 0,20 × 12.663 N × 0,006 m = 15,2 N·m</code>.",
       "<strong>Passo 4 — Quanti chili reggono di lato (Attrito) prima di scivolare?</strong><br><code>F_attrito = 25.326 N × 0,15 = 3.799 N</code> (circa <strong>387 kg</strong> di spinta laterale!). Oltre questo valore la piastra slitta e servono 2 spine temperate."
@@ -1768,7 +1794,7 @@ function calcEasy(){
   document.getElementById('ez_viti_out').innerText =
     `CALCOLO ESPLICITO PER ${n} VIT${n>1?'I':'E'} M${d}×${passo} (passo p = ${passo} mm):
 ` +
-    `1. Area nocciolo As = 0,7854 × (${d} - 0,9382×${passo})² = ${As.toFixed(1)} mm²
+    `1. Area nocciolo As = (π/4 = 0,7854) × (${d} - 0,9382×${passo})² = ${As.toFixed(1)} mm²
 ` +
     `2. Tiro singola vite Fv = 0,70 × ${rp_v} × ${As.toFixed(1)} = ${Fv_1.toFixed(0)} N (${Math.round(Fv_1/9.81)} kg)
 ` +
@@ -1798,7 +1824,7 @@ function calcEasy(){
   document.getElementById('ez_perno_out').innerText =
     `CALCOLO ESPLICITO PER ${np} PERN${np>1?'I':'O'} Ø${dp} mm (${mont===2?'A Forcella':'A Sbalzo'}):
 ` +
-    `1. Area tondo A = 0,7854 × ${dp}² = ${A_p.toFixed(1)} mm² | τ_amm = 0,58×(${rp_mat}/3) = ${tau_amm.toFixed(1)} MPa
+    `1. Area tondo A = (π/4 = 0,7854) × ${dp}² = ${A_p.toFixed(1)} mm² | τ_amm = (1/√3 = 0,58)×(${rp_mat}/3) = ${tau_amm.toFixed(1)} MPa
 ` +
     `2. Carico max Taglio = ${tau_amm.toFixed(1)} × ${A_p.toFixed(1)} × ${mont} × ${np} = ${F_taglio_max.toFixed(0)} N (${Math.round(F_taglio_max/9.81)} kg)
 ` +
