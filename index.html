@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Suite Dimensionamento Meccanico — Ufficio Tecnico (v16.3)</title>
+<title>Suite Dimensionamento Meccanico — Ufficio Tecnico (v16.4)</title>
 <style>
   :root { --bg:#0f172a; --panel:#1e293b; --light:#334155; --border:#475569; --text:#f8fafc; --muted:#94a3b8; --acc:#38bdf8; --ok:#22c55e; --warn:#f59e0b; --err:#ef4444; }
   * { box-sizing:border-box; font-family:'Segoe UI',Arial,sans-serif; }
@@ -16,6 +16,12 @@
   nav button.active { color:var(--acc); border-bottom-color:var(--acc); background:rgba(56,189,248,0.08); }
   main { padding:16px; max-width:1420px; margin:0 auto; }
   .tab { display:none; } .tab.active { display:block; }
+  .all-mode .tab.active { margin-bottom:28px; padding-bottom:22px; border-bottom:2px dashed #334155; }
+  #all_toc { display:none; background:#020617; border:1px solid #a855f7; border-radius:8px; padding:10px 12px; margin-bottom:16px; }
+  #all_toc.open { display:block; }
+  .toc-links { display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; }
+  .toc-links button { background:#1e293b; border:1px solid #475569; color:#e2e8f0; padding:4px 9px; border-radius:5px; cursor:pointer; font-size:0.78rem; }
+  .toc-links button:hover { border-color:#a855f7; color:#f0abfc; }
   .grid { display:grid; grid-template-columns:1fr 1.1fr; gap:16px; }
   .grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
   .grid-3 { display:grid; grid-template-columns:repeat(3, 1fr); gap:16px; }
@@ -82,10 +88,11 @@
 </head>
 <body>
 <header>
-  <h1>SUITE DIMENSIONAMENTO MECCANICO — UFFICIO TECNICO (v16.3)</h1>
+  <h1>SUITE DIMENSIONAMENTO MECCANICO — UFFICIO TECNICO (v16.4)</h1>
   <span style="color:#94a3b8;font-size:0.85rem;">Sollecitazioni Composte, Guida Vincoli & FEM, Calcoli Facili & Kit Colloquio • N, mm, MPa</span>
 </header>
 <nav>
+  <button onclick="openTab('ALL',this)" style="color:#f0abfc; font-weight:bold;">📚 Tutto in Una Scheda</button>
   <button class="active" onclick="openTab('t_easy',this)" style="color:#86efac;">★ Calcoli Facili (Viti & Perni)</button>
   <button onclick="openTab('t_comp',this)" style="color:#38bdf8;">⚡ Più Forze Insieme (Von Mises)</button>
   <button onclick="openTab('t_vincoli',this)" style="color:#f59e0b;">⚓ Guida Vincoli & FEM</button>
@@ -113,6 +120,22 @@
     <div><label>Rottura Rm [MPa]</label><input type="number" id="m_rm" value="700" oninput="calcAll()"></div>
     <div><label>Modulo Elastico E [MPa]</label><input type="number" id="m_e" value="210000" oninput="calcAll()"></div>
     <div><label>Rifollamento p_amm [MPa]</label><input type="number" id="m_p" value="100" oninput="calcAll()"></div>
+  </div>
+
+  <div id="all_toc">
+    <strong style="color:#f0abfc; font-size:0.88rem;">📚 MODALITÀ RIPASSO COMPLETO (Tutto in una pagina) — Salta alla sezione:</strong>
+    <div class="toc-links">
+      <button type="button" onclick="jumpToSec('t_easy')">★ Calcoli Facili</button>
+      <button type="button" onclick="jumpToSec('t_comp')">⚡ Più Forze (Von Mises)</button>
+      <button type="button" onclick="jumpToSec('t_vincoli')">⚓ Vincoli & FEM</button>
+      <button type="button" onclick="jumpToSec('t_fondamenti')">📐 Baricentro, Asse Neutro & Diagrammi</button>
+      <button type="button" onclick="jumpToSec('t_std')">🛠️ Standard Officina</button>
+      <button type="button" onclick="jumpToSec('t_sald')">🔥 Saldature</button>
+      <button type="button" onclick="jumpToSec('t0')">0. Atlante + Svolti</button>
+      <button type="button" onclick="jumpToSec('t_teoria')">📘 Definizioni & Colloquio</button>
+      <button type="button" onclick="jumpToSec('t1')">1. Mensole, Giunti & Cilindri</button>
+      <button type="button" onclick="jumpToSec('t5')">2. Banco Prova</button>
+    </div>
   </div>
 
   <!-- ======================================================================= -->
@@ -1495,7 +1518,8 @@
   <div id="t_ver" class="tab">
     <div class="card">
       <h2>Registro Versioni & Aggiornamenti</h2>
-      <div class="ver-row"><strong style="color:#86efac;">v16.3 (Attuale) — Nuova Scheda "📐 Baricentro, Asse Neutro & Diagrammi"</strong><div class="soll-desc">Aggiunta una scheda dedicata alle basi della meccanica spiegate in modo elementare per impostare i conti su carta: differenza tra Baricentro geometrico (G) e Centro di Massa (CM) con calcolatore interattivo a due materiali e grafico SVG live, spiegazione dell'Asse Neutro e del perché l'altezza h³ conta 100× di più (barra di piatto vs di taglio e travi a I), più i 3 diagrammi classici di Taglio (T) e Momento Flettente (Mf) con il metodo in 4 passi.</div></div>
+      <div class="ver-row"><strong style="color:#86efac;">v16.4 (Attuale) — Modalità "📚 Tutto in Una Scheda" per Ripasso Completo</strong><div class="soll-desc">Aggiunto nel menu principale il pulsante "📚 Tutto in Una Scheda" che apre tutte le sezioni teoriche e di calcolo una sotto l'altra in un'unica pagina continua (con barra di salto rapido in alto), evitando di dover cambiare scheda durante lo studio e il ripasso.</div></div>
+      <div class="ver-row"><strong style="color:#86efac;">v16.3 — Nuova Scheda "📐 Baricentro, Asse Neutro & Diagrammi"</strong><div class="soll-desc">Aggiunta una scheda dedicata alle basi della meccanica spiegate in modo elementare per impostare i conti su carta: differenza tra Baricentro geometrico (G) e Centro di Massa (CM) con calcolatore interattivo a due materiali e grafico SVG live, spiegazione dell'Asse Neutro e del perché l'altezza h³ conta 100× di più (barra di piatto vs di taglio e travi a I), più i 3 diagrammi classici di Taglio (T) e Momento Flettente (Mf) con il metodo in 4 passi.</div></div>
       <div class="ver-row"><strong style="color:#86efac;">v16.2 — Verifica Von Mises con Riferimenti in kg & Schede Strutturali Unificate</strong><div class="soll-desc">Nella scheda "⚡ Più Forze Insieme (Von Mises)" aggiunta la conversione istantanea N → kg su input, output e grafico SVG, corretto il modulo torsionale Wt per sezioni rettangolari con qualsiasi rapporto b/h e aggiunti i riferimenti pratici sulle forze umane/d'officina cliccabili (spinta a mano, leva/chiave, leva con tubo, urto). Inoltre le 4 schede (Mensola a L + Giunto, Giunto Avanzato, Piastre & Tubolari, Perni & Cilindri) sono state unite in un'unica scheda impilata.</div></div>
       <div class="ver-row"><strong style="color:#86efac;">v16.1 — Scelta Libera Diametro Vite (M3–M30) & Passo Filetto</strong><div class="soll-desc">Nella scheda "★ Calcoli Facili (Viti & Perni)" la scelta della vite è stata separata in due selettori indipendenti: diametro nominale ISO metrico (da M3 a M30) e passo del filetto (passo grosso standard, passi fini/extrafini ISO per ciascun diametro, più opzione passo personalizzato).</div></div>
       <div class="ver-row"><strong style="color:#86efac;">v16.0 — Legenda Generale Completa di Simboli, Termini e Formule</strong><div class="soll-desc">Aggiunta all'inizio della scheda Atlante Sollecitazioni la "Legenda Generale Salva-Vita" con tutte le lettere greche (π, σ, τ, μ), proprietà dei materiali (snervamento Rp0,2, rottura Rm, modulo elastico E, coefficiente di sicurezza CS, rifollamento p_amm), grandezze geometriche (A, Wf, Wt, J, K) e specchietto riepilogativo di tutte le formule.</div></div>
@@ -1638,12 +1662,31 @@ function openSolvedModal(key){
 }
 function closeSolvedModal(){ document.getElementById('solvedModal').classList.remove('open'); }
 
+function jumpToSec(id){
+  const el = document.getElementById(id);
+  if(el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
 function openTab(id,btn){
+  const mainEl = document.querySelector('main');
+  const tocEl = document.getElementById('all_toc');
   document.querySelectorAll('.tab').forEach(e=>e.classList.remove('active'));
   document.querySelectorAll('nav button').forEach(e=>e.classList.remove('active'));
-  document.getElementById(id).classList.add('active');
   btn.classList.add('active');
-  if(id==='t5') drawSandbox();
+
+  if(id === 'ALL'){
+    mainEl.classList.add('all-mode');
+    tocEl.classList.add('open');
+    document.querySelectorAll('.tab').forEach(e => {
+      if(e.id !== 't_ver') e.classList.add('active');
+    });
+    drawSandbox();
+  } else {
+    mainEl.classList.remove('all-mode');
+    tocEl.classList.remove('open');
+    document.getElementById(id).classList.add('active');
+    if(id==='t5') drawSandbox();
+  }
 }
 function filterTheory(){
   const q = document.getElementById('theorySearch').value.toLowerCase();
