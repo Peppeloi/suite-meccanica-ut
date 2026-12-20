@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Suite Dimensionamento Meccanico — Ufficio Tecnico (v16.2)</title>
+<title>Suite Dimensionamento Meccanico — Ufficio Tecnico (v16.3)</title>
 <style>
   :root { --bg:#0f172a; --panel:#1e293b; --light:#334155; --border:#475569; --text:#f8fafc; --muted:#94a3b8; --acc:#38bdf8; --ok:#22c55e; --warn:#f59e0b; --err:#ef4444; }
   * { box-sizing:border-box; font-family:'Segoe UI',Arial,sans-serif; }
@@ -82,13 +82,14 @@
 </head>
 <body>
 <header>
-  <h1>SUITE DIMENSIONAMENTO MECCANICO — UFFICIO TECNICO (v16.2)</h1>
+  <h1>SUITE DIMENSIONAMENTO MECCANICO — UFFICIO TECNICO (v16.3)</h1>
   <span style="color:#94a3b8;font-size:0.85rem;">Sollecitazioni Composte, Guida Vincoli & FEM, Calcoli Facili & Kit Colloquio • N, mm, MPa</span>
 </header>
 <nav>
   <button class="active" onclick="openTab('t_easy',this)" style="color:#86efac;">★ Calcoli Facili (Viti & Perni)</button>
   <button onclick="openTab('t_comp',this)" style="color:#38bdf8;">⚡ Più Forze Insieme (Von Mises)</button>
   <button onclick="openTab('t_vincoli',this)" style="color:#f59e0b;">⚓ Guida Vincoli & FEM</button>
+  <button onclick="openTab('t_fondamenti',this)" style="color:#c4b5fd;">📐 Baricentro, Asse Neutro & Diagrammi</button>
   <button onclick="openTab('t_std',this)" style="color:#a7f3d0;">🛠️ Standard Officina</button>
   <button onclick="openTab('t_sald',this)" style="color:#fda4af;">🔥 Saldature & Simboli</button>
   <button onclick="openTab('t0',this)">0. Atlante + Calcoli Svolti</button>
@@ -954,6 +955,231 @@
     </div>
   </div>
 
+  <!-- ======================================================================= -->
+  <!-- TAB FONDAMENTI: BARICENTRO, CENTRO DI MASSA, ASSE NEUTRO & DIAGRAMMI    -->
+  <!-- ======================================================================= -->
+  <div id="t_fondamenti" class="tab">
+    <div style="margin-bottom:12px; color:#cbd5e1; font-size:0.92rem;">
+      <strong>Guida Elementare per Ragionare & Impostare i Conti su Carta:</strong> Tutto quello che serve per capire visivamente la differenza tra <strong>Baricentro e Centro di Massa</strong>, perché l'<strong>Asse Neutro</strong> governa la resistenza a flessione, e come disegnare da zero i <strong>Diagrammi di Taglio (T) e Momento (Mf)</strong>.
+    </div>
+
+    <!-- SEZIONE 1: BARICENTRO VS CENTRO DI MASSA + CALCOLATORE SU CARTA -->
+    <div class="grid">
+      <div class="card" style="border-color:#c4b5fd;">
+        <h2 style="color:#ddd6fe;">1. Baricentro (G) vs Centro di Massa (CM) — Come si Calcolano</h2>
+        <div class="reason-box" style="margin-top:0;">
+          <strong>La differenza in 10 secondi:</strong><br>
+          • <strong>Baricentro (G):</strong> è il centro <em>geometrico</em> della forma. Guarda solo le misure (mm), come se tutto fosse dello stesso materiale.<br>
+          • <strong>Centro di Massa (CM):</strong> è il punto di equilibrio del <em>peso</em>. Guarda dove si concentra la massa (densità × volume).<br>
+          • <strong>Quando coincidono?</strong> Se il pezzo è di <strong>un solo materiale</strong> (es. tutto acciaio), G e CM sono nello stesso identico punto. Se invece unisci <strong>materiali diversi</strong> (es. Acciaio + Alluminio) o monti un motore pesante su una staffa leggera, il Baricentro resta al centro della forma, ma <strong>il Centro di Massa si sposta verso la parte più pesante!</strong>
+        </div>
+
+        <h3 style="margin-top:10px;">Prova Interattiva: 2 Blocchi Affiancati (Spessore uguale = 20 mm)</h3>
+        <div class="row">
+          <div><label>Blocco 1 (Sx) — Lunghezza L1 [mm]</label><input type="number" id="bar_L1" value="100" min="10" oninput="calcBaricentro()"></div>
+          <div><label>Blocco 1 — Altezza H1 [mm]</label><input type="number" id="bar_H1" value="60" min="10" oninput="calcBaricentro()"></div>
+        </div>
+        <div class="row">
+          <div><label>Materiale Blocco 1 (Sx)</label>
+            <select id="bar_m1" onchange="calcBaricentro()">
+              <option value="7.85" selected>Acciaio (7,85 g/cm³)</option>
+              <option value="2.70">Alluminio (2,70 g/cm³)</option>
+              <option value="8.90">Rame / Bronzo (8,90 g/cm³)</option>
+              <option value="1.20">Plastica / POM (1,20 g/cm³)</option>
+            </select>
+          </div>
+          <div><label>Materiale Blocco 2 (Dx)</label>
+            <select id="bar_m2" onchange="calcBaricentro()">
+              <option value="7.85">Acciaio (7,85 g/cm³)</option>
+              <option value="2.70" selected>Alluminio (2,70 g/cm³)</option>
+              <option value="8.90">Rame / Bronzo (8,90 g/cm³)</option>
+              <option value="1.20">Plastica / POM (1,20 g/cm³)</option>
+            </select>
+          </div>
+        </div>
+        <div class="row">
+          <div><label>Blocco 2 (Dx) — Lunghezza L2 [mm]</label><input type="number" id="bar_L2" value="100" min="10" oninput="calcBaricentro()"></div>
+          <div><label>Blocco 2 — Altezza H2 [mm]</label><input type="number" id="bar_H2" value="60" min="10" oninput="calcBaricentro()"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Schema Visivo (G vs CM) & Conti Passo-Passo su Carta</h2>
+        <div class="svg-box" id="bar_svg"></div>
+        <pre id="bar_out" style="flex:1;"></pre>
+      </div>
+    </div>
+
+    <!-- SEZIONE 2: ASSE NEUTRO & PERCHE' ALLONTANARE IL MATERIALE -->
+    <div class="card" style="margin-top:16px; border-color:#38bdf8;">
+      <h2>2. Cos'è l'Asse Neutro e Perché Allontanare il Materiale Rende la Trave Molto Più Forte</h2>
+      <div class="grid-2">
+        <div>
+          <div class="svg-box">
+            <svg width="420" height="175" viewBox="0 0 420 175">
+              <!-- Trave piegata -->
+              <rect x="20" y="30" width="175" height="90" fill="#0284c7" fill-opacity="0.2" stroke="#38bdf8" stroke-width="1.5"/>
+              <!-- Asse neutro -->
+              <line x1="12" y1="75" x2="205" y2="75" stroke="#fcd34d" stroke-width="2.5" stroke-dasharray="6,3"/>
+              <text x="108" y="69" fill="#fcd34d" font-size="10" font-weight="bold" text-anchor="middle">ASSE NEUTRO (σ = 0)</text>
+              <!-- Frecce trazione sopra -->
+              <line x1="70" y1="42" x2="30" y2="42" stroke="#22c55e" stroke-width="2.5"/><polygon points="25,42 34,37 34,47" fill="#22c55e"/>
+              <line x1="145" y1="42" x2="185" y2="42" stroke="#22c55e" stroke-width="2.5"/><polygon points="190,42 181,37 181,47" fill="#22c55e"/>
+              <text x="108" y="22" fill="#86efac" font-size="10" font-weight="bold" text-anchor="middle">SOPRA SI TIRA (+σ max)</text>
+              <!-- Frecce compressione sotto -->
+              <line x1="30" y1="108" x2="70" y2="108" stroke="#ef4444" stroke-width="2.5"/><polygon points="75,108 66,103 66,113" fill="#ef4444"/>
+              <line x1="185" y1="108" x2="145" y2="108" stroke="#ef4444" stroke-width="2.5"/><polygon points="140,108 149,103 149,113" fill="#ef4444"/>
+              <text x="108" y="136" fill="#fca5a5" font-size="10" font-weight="bold" text-anchor="middle">SOTTO SI SCHIACCIA (-σ max)</text>
+
+              <!-- Diagramma a farfalla delle tensioni -->
+              <line x1="315" y1="25" x2="315" y2="125" stroke="#94a3b8" stroke-width="1.5"/>
+              <polygon points="315,75 375,30 315,30" fill="#22c55e" fill-opacity="0.35" stroke="#22c55e" stroke-width="1.5"/>
+              <polygon points="315,75 255,120 315,120" fill="#ef4444" fill-opacity="0.35" stroke="#ef4444" stroke-width="1.5"/>
+              <circle cx="315" cy="75" r="4" fill="#fcd34d"/>
+              <text x="315" y="152" fill="#cbd5e1" font-size="9.5" text-anchor="middle">Più sei lontano dal centro,</text>
+              <text x="315" y="164" fill="#cbd5e1" font-size="9.5" text-anchor="middle">più il materiale lavora!</text>
+            </svg>
+          </div>
+          <div class="reason-box">
+            <strong>Cos'è l'Asse Neutro (Spiegato Semplice):</strong><br>
+            Immagina di piegare una gomma da cancellare verso il basso: la faccia sopra si <strong>stira</strong> (trazione), la faccia sotto si <strong>raggrinza</strong> (compressione).<br>
+            Proprio a metà altezza c'è uno strato che <strong>non si allunga né si accorcia</strong>: lì la tensione è <strong>ZERO</strong>. Questa linea si chiama <strong>Asse Neutro</strong> (e passa per il baricentro della sezione).<br><br>
+            <strong>Perché mettere materiale LONTANO dall'asse neutro è molto meglio?</strong><br>
+            1. Il materiale vicino al centro (all'asse neutro) ha tensione quasi zero: <em>porta peso, ma non aiuta quasi per niente!</em><br>
+            2. Il materiale messo lontano (in alto e in basso) fa sia più forza sia ha un <strong>braccio di leva più lungo</strong> rispetto al centro.<br>
+            3. Per questo l'altezza <code>h</code> nella formula dell'Inerzia è <strong>al cubo (h³)</strong>: <code>J = (b × h³) / 12</code>!
+          </div>
+        </div>
+
+        <div>
+          <div class="svg-box">
+            <svg width="420" height="175" viewBox="0 0 420 175">
+              <!-- Barra di piatto -->
+              <rect x="25" y="70" width="110" height="14" fill="#ef4444" fill-opacity="0.35" stroke="#ef4444" stroke-width="2"/>
+              <line x1="15" y1="77" x2="145" y2="77" stroke="#fcd34d" stroke-width="1.5" stroke-dasharray="3,2"/>
+              <text x="80" y="106" fill="#fca5a5" font-size="10" font-weight="bold" text-anchor="middle">DI PIATTO (100×10)</text>
+              <text x="80" y="120" fill="#cbd5e1" font-size="9.5" text-anchor="middle">Wf = 1.667 mm³</text>
+              <text x="80" y="133" fill="#cbd5e1" font-size="9.5" text-anchor="middle">J = 8.333 mm⁴ (molle!)</text>
+
+              <!-- Barra in piedi -->
+              <rect x="210" y="22" width="14" height="110" fill="#22c55e" fill-opacity="0.35" stroke="#22c55e" stroke-width="2"/>
+              <line x1="195" y1="77" x2="239" y2="77" stroke="#fcd34d" stroke-width="1.5" stroke-dasharray="3,2"/>
+              <text x="217" y="148" fill="#86efac" font-size="10" font-weight="bold" text-anchor="middle">DI TAGLIO (10×100)</text>
+              <text x="217" y="161" fill="#cbd5e1" font-size="9.5" text-anchor="middle">10× più forte | 100× più rigida!</text>
+
+              <!-- Profilo IPE / Tubolare -->
+              <path d="M 315 24 H 385 V 38 H 357 V 116 H 385 V 130 H 315 V 116 H 343 V 38 H 315 Z" fill="#38bdf8" fill-opacity="0.35" stroke="#38bdf8" stroke-width="2"/>
+              <line x1="300" y1="77" x2="400" y2="77" stroke="#fcd34d" stroke-width="1.5" stroke-dasharray="3,2"/>
+              <text x="350" y="148" fill="#7dd3fc" font-size="10" font-weight="bold" text-anchor="middle">TRAVE A "I" / TUBO</text>
+              <text x="350" y="161" fill="#cbd5e1" font-size="9.5" text-anchor="middle">Materiale tutto lontano dal centro</text>
+            </svg>
+          </div>
+          <div class="formula-box">
+            <div class="f-title">Esempio Pratico: Stesso Peso, Risultato 100 Volte Diverso!</div>
+            <div class="f-why">
+              Prendi una barra piatta d'acciaio <strong>100 × 10 mm</strong> (Area = 1.000 mm², stesso identico peso):<br>
+              • <strong>Messa di piatto</strong> (<code>b=100, h=10</code>): <code>Wf = 100×10²/6 = 1.667 mm³</code> | <code>J = 100×10³/12 = 8.333 mm⁴</code><br>
+              • <strong>Messa di taglio</strong> (<code>b=10, h=100</code>): <code>Wf = 10×100²/6 = 16.667 mm³</code> | <code>J = 10×100³/12 = 833.333 mm⁴</code><br><br>
+              <strong>Conclusione per l'Officina:</strong> Mettendo la stessa barra "in piedi" regge <strong>10 volte più carico</strong> e si piega <strong>100 volte di meno</strong>! Ecco perché i tubolari cavi e le travi IPE tolgono ferro al centro (dove non serve) e lo concentrano sui bordi esterni.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SEZIONE 3: DIAGRAMMI DELLE SOLLECITAZIONI (N, T, Mf) -->
+    <div class="card" style="margin-top:16px; border-color:#f59e0b;">
+      <h2 style="color:#fcd34d;">3. Diagrammi delle Sollecitazioni (Taglio T e Momento Mf) — Come Impostarli su Carta</h2>
+      <div class="reason-box" style="margin-top:0; margin-bottom:12px;">
+        <strong>Il Metodo Elementare in 4 Passi per Impostare una Trave su Carta:</strong><br>
+        <strong>Passo 1 — Disegna la trave, i vincoli e le forze:</strong> segna tutte le forze esterne in Newton (o kg) e le distanze in mm.<br>
+        <strong>Passo 2 — Trova le Reazioni degli Appoggi:</strong> la somma delle spinte verso il basso deve essere uguale a quello che reggono gli appoggi verso l'alto (se una trave simmetrica ha 100 kg al centro, ogni appoggio regge 50 kg).<br>
+        <strong>Passo 3 — Fai il "taglio immaginario" da sinistra verso destra:</strong><br>
+        • Per il <strong>Taglio (T)</strong> chiediti: <em>"Se taglio qui con la sega, che forza verticale cerca di far scivolare le due metà?"</em><br>
+        • Per il <strong>Momento Flettente (Mf)</strong> chiediti: <em>"Che forza × braccio cerca di piegare la trave in questo punto?"</em><br>
+        <strong>Passo 4 — La Regola d'Oro Visiva:</strong> Dove il Taglio <code>T</code> è una linea dritta orizzontale, il Momento <code>Mf</code> sale in diagonale. <strong>Dove il Taglio T passa per ZERO (o tocca l'incastro), il Momento Mf è MASSIMO: è lì che la trave si rompe!</strong>
+      </div>
+
+      <div class="grid-3">
+        <!-- CASO A: MENSOLA -->
+        <div class="card" style="background:#0f172a;">
+          <h3 style="color:#fca5a5;">Caso A: Mensola a Sbalzo</h3>
+          <div class="svg-box">
+            <svg width="260" height="190" viewBox="0 0 260 190">
+              <rect x="20" y="12" width="12" height="36" fill="#64748b"/>
+              <line x1="32" y1="30" x2="215" y2="30" stroke="#38bdf8" stroke-width="5"/>
+              <line x1="215" y1="6" x2="215" y2="25" stroke="#ef4444" stroke-width="2.5"/><polygon points="215,28 211,21 219,21" fill="#ef4444"/>
+              <text x="226" y="18" fill="#fca5a5" font-size="10" font-weight="bold">F</text>
+              <text x="125" y="46" fill="#94a3b8" font-size="9" text-anchor="middle">Lunghezza L</text>
+              <!-- Taglio T -->
+              <text x="18" y="75" fill="#7dd3fc" font-size="9.5" font-weight="bold">T</text>
+              <rect x="32" y="65" width="183" height="22" fill="#38bdf8" fill-opacity="0.25" stroke="#38bdf8" stroke-width="1.5"/>
+              <text x="125" y="80" fill="#e2e8f0" font-size="9" text-anchor="middle">T = F (costante ovunque)</text>
+              <!-- Momento Mf -->
+              <text x="15" y="125" fill="#fcd34d" font-size="9.5" font-weight="bold">Mf</text>
+              <polygon points="32,110 215,110 32,155" fill="#f59e0b" fill-opacity="0.3" stroke="#f59e0b" stroke-width="1.5"/>
+              <circle cx="32" cy="155" r="4" fill="#ef4444"/>
+              <text x="95" y="172" fill="#fca5a5" font-size="9.5" font-weight="bold" text-anchor="middle">M_max = F × L (all'incastro!)</text>
+            </svg>
+          </div>
+          <div style="font-size:0.83rem; color:#cbd5e1;">In punta <code>Mf = 0</code>. Più ti avvicini al muro, più cresce il braccio. Si rompe sempre all'incastro!</div>
+        </div>
+
+        <!-- CASO B: APPOGGIATA CARICO CONCENTRATO -->
+        <div class="card" style="background:#0f172a;">
+          <h3 style="color:#86efac;">Caso B: Appoggiata (F al centro)</h3>
+          <div class="svg-box">
+            <svg width="260" height="190" viewBox="0 0 260 190">
+              <line x1="30" y1="30" x2="230" y2="30" stroke="#38bdf8" stroke-width="5"/>
+              <polygon points="30,33 22,45 38,45" fill="#22c55e"/><polygon points="230,33 222,45 238,45" fill="#22c55e"/>
+              <line x1="130" y1="6" x2="130" y2="25" stroke="#ef4444" stroke-width="2.5"/><polygon points="130,28 126,21 134,21" fill="#ef4444"/>
+              <text x="140" y="18" fill="#fca5a5" font-size="10" font-weight="bold">F</text>
+              <text x="30" y="56" fill="#86efac" font-size="8.5" text-anchor="middle">F/2</text>
+              <text x="230" y="56" fill="#86efac" font-size="8.5" text-anchor="middle">F/2</text>
+              <!-- Taglio T -->
+              <text x="14" y="84" fill="#7dd3fc" font-size="9.5" font-weight="bold">T</text>
+              <line x1="30" y1="82" x2="230" y2="82" stroke="#64748b" stroke-width="1"/>
+              <rect x="30" y="68" width="100" height="14" fill="#38bdf8" fill-opacity="0.25" stroke="#38bdf8" stroke-width="1.5"/>
+              <rect x="130" y="82" width="100" height="14" fill="#38bdf8" fill-opacity="0.25" stroke="#38bdf8" stroke-width="1.5"/>
+              <circle cx="130" cy="82" r="3.5" fill="#fcd34d"/>
+              <!-- Momento Mf -->
+              <text x="12" y="125" fill="#fcd34d" font-size="9.5" font-weight="bold">Mf</text>
+              <polygon points="30,115 230,115 130,155" fill="#f59e0b" fill-opacity="0.3" stroke="#f59e0b" stroke-width="1.5"/>
+              <circle cx="130" cy="155" r="4" fill="#ef4444"/>
+              <text x="130" y="172" fill="#86efac" font-size="9.5" font-weight="bold" text-anchor="middle">M_max = (F × L) / 4 (al centro!)</text>
+            </svg>
+          </div>
+          <div style="font-size:0.83rem; color:#cbd5e1;">Taglio cambia segno al centro (passa per 0). Lì il Momento è massimo ma vale <strong>4 volte meno</strong> della mensola!</div>
+        </div>
+
+        <!-- CASO C: CARICO DISTRIBUITO -->
+        <div class="card" style="background:#0f172a;">
+          <h3 style="color:#7dd3fc;">Caso C: Carico Distribuito (q)</h3>
+          <div class="svg-box">
+            <svg width="260" height="190" viewBox="0 0 260 190">
+              <line x1="30" y1="30" x2="230" y2="30" stroke="#38bdf8" stroke-width="5"/>
+              <polygon points="30,33 22,45 38,45" fill="#22c55e"/><polygon points="230,33 222,45 238,45" fill="#22c55e"/>
+              <line x1="45" y1="10" x2="45" y2="25" stroke="#ef4444" stroke-width="1.5"/><line x1="85" y1="10" x2="85" y2="25" stroke="#ef4444" stroke-width="1.5"/><line x1="130" y1="10" x2="130" y2="25" stroke="#ef4444" stroke-width="1.5"/><line x1="175" y1="10" x2="175" y2="25" stroke="#ef4444" stroke-width="1.5"/><line x1="215" y1="10" x2="215" y2="25" stroke="#ef4444" stroke-width="1.5"/>
+              <line x1="45" y1="10" x2="215" y2="10" stroke="#ef4444" stroke-width="1.5"/>
+              <text x="130" y="54" fill="#94a3b8" font-size="8.5" text-anchor="middle">Peso totale Q = q × L</text>
+              <!-- Taglio T -->
+              <text x="14" y="84" fill="#7dd3fc" font-size="9.5" font-weight="bold">T</text>
+              <line x1="30" y1="82" x2="230" y2="82" stroke="#64748b" stroke-width="1"/>
+              <polygon points="30,68 130,82 30,82" fill="#38bdf8" fill-opacity="0.25" stroke="#38bdf8" stroke-width="1.5"/>
+              <polygon points="130,82 230,96 230,82" fill="#38bdf8" fill-opacity="0.25" stroke="#38bdf8" stroke-width="1.5"/>
+              <!-- Momento Mf parabola -->
+              <text x="12" y="125" fill="#fcd34d" font-size="9.5" font-weight="bold">Mf</text>
+              <path d="M 30 115 Q 130 192 230 115 Z" fill="#f59e0b" fill-opacity="0.3" stroke="#f59e0b" stroke-width="1.5"/>
+              <circle cx="130" cy="154" r="4" fill="#ef4444"/>
+              <text x="130" y="172" fill="#7dd3fc" font-size="9.5" font-weight="bold" text-anchor="middle">M_max = (q × L²) / 8 (parabola!)</text>
+            </svg>
+          </div>
+          <div style="font-size:0.83rem; color:#cbd5e1;">Con carico uniforme (es. peso proprio), il Taglio cala in diagonale e il Momento disegna una <strong>parabola</strong> (<code>Q·L/8</code>).</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
 
   <!-- ======================================================================= -->
   <!-- TAB STANDARD OFFICINA: QUOTE PRATICHE CAD/OFFICINA (VITI, SPINE, ECC.)  -->
@@ -1269,7 +1495,8 @@
   <div id="t_ver" class="tab">
     <div class="card">
       <h2>Registro Versioni & Aggiornamenti</h2>
-      <div class="ver-row"><strong style="color:#86efac;">v16.2 (Attuale) — Verifica Von Mises con Riferimenti in kg & Schede Strutturali Unificate</strong><div class="soll-desc">Nella scheda "⚡ Più Forze Insieme (Von Mises)" aggiunta la conversione istantanea N → kg su input, output e grafico SVG, corretto il modulo torsionale Wt per sezioni rettangolari con qualsiasi rapporto b/h e aggiunti i riferimenti pratici sulle forze umane/d'officina cliccabili (spinta a mano, leva/chiave, leva con tubo, urto). Inoltre le 4 schede (Mensola a L + Giunto, Giunto Avanzato, Piastre & Tubolari, Perni & Cilindri) sono state unite in un'unica scheda impilata.</div></div>
+      <div class="ver-row"><strong style="color:#86efac;">v16.3 (Attuale) — Nuova Scheda "📐 Baricentro, Asse Neutro & Diagrammi"</strong><div class="soll-desc">Aggiunta una scheda dedicata alle basi della meccanica spiegate in modo elementare per impostare i conti su carta: differenza tra Baricentro geometrico (G) e Centro di Massa (CM) con calcolatore interattivo a due materiali e grafico SVG live, spiegazione dell'Asse Neutro e del perché l'altezza h³ conta 100× di più (barra di piatto vs di taglio e travi a I), più i 3 diagrammi classici di Taglio (T) e Momento Flettente (Mf) con il metodo in 4 passi.</div></div>
+      <div class="ver-row"><strong style="color:#86efac;">v16.2 — Verifica Von Mises con Riferimenti in kg & Schede Strutturali Unificate</strong><div class="soll-desc">Nella scheda "⚡ Più Forze Insieme (Von Mises)" aggiunta la conversione istantanea N → kg su input, output e grafico SVG, corretto il modulo torsionale Wt per sezioni rettangolari con qualsiasi rapporto b/h e aggiunti i riferimenti pratici sulle forze umane/d'officina cliccabili (spinta a mano, leva/chiave, leva con tubo, urto). Inoltre le 4 schede (Mensola a L + Giunto, Giunto Avanzato, Piastre & Tubolari, Perni & Cilindri) sono state unite in un'unica scheda impilata.</div></div>
       <div class="ver-row"><strong style="color:#86efac;">v16.1 — Scelta Libera Diametro Vite (M3–M30) & Passo Filetto</strong><div class="soll-desc">Nella scheda "★ Calcoli Facili (Viti & Perni)" la scelta della vite è stata separata in due selettori indipendenti: diametro nominale ISO metrico (da M3 a M30) e passo del filetto (passo grosso standard, passi fini/extrafini ISO per ciascun diametro, più opzione passo personalizzato).</div></div>
       <div class="ver-row"><strong style="color:#86efac;">v16.0 — Legenda Generale Completa di Simboli, Termini e Formule</strong><div class="soll-desc">Aggiunta all'inizio della scheda Atlante Sollecitazioni la "Legenda Generale Salva-Vita" con tutte le lettere greche (π, σ, τ, μ), proprietà dei materiali (snervamento Rp0,2, rottura Rm, modulo elastico E, coefficiente di sicurezza CS, rifollamento p_amm), grandezze geometriche (A, Wf, Wt, J, K) e specchietto riepilogativo di tutte le formule.</div></div>
       <div class="ver-row"><strong style="color:#86efac;">v15.0 — Allenamento Passo-Passo Dedicato per Ogni Singola Sollecitazione</strong><div class="soll-desc">Aggiunto sotto ciascuna delle 6 sollecitazioni nell'Atlante il pulsante "🎯 Allenati Passo-Passo" che apre una simulazione guidata step-by-step (dall'area/inerzia fino al verdetto finale) con possibilità di cambiare i numeri per esercitarsi all'infinito.</div></div>
@@ -2457,7 +2684,75 @@ function checkDrillStep(stepIdx, optIdx, btn){
   }
 }
 
-function calcAll(){ calcEasy(); calcComp(); calcCJ(); calcJ(); calcP(); calcPC(); calcSald(); solveSandbox(); }
+function calcBaricentro(){
+  const L1 = Math.max(10, +document.getElementById('bar_L1').value || 100);
+  const H1 = Math.max(10, +document.getElementById('bar_H1').value || 60);
+  const rho1 = +document.getElementById('bar_m1').value || 7.85;
+  const L2 = Math.max(10, +document.getElementById('bar_L2').value || 100);
+  const H2 = Math.max(10, +document.getElementById('bar_H2').value || 60);
+  const rho2 = +document.getElementById('bar_m2').value || 2.70;
+  const spess = 20; // spessore costante 20 mm (2 cm)
+
+  const A1 = L1 * H1;
+  const A2 = L2 * H2;
+  const x1 = L1 / 2;
+  const x2 = L1 + L2 / 2;
+  const y1 = H1 / 2;
+  const y2 = H2 / 2;
+
+  const m1 = (A1 * spess / 1000) * rho1; // grammi
+  const m2 = (A2 * spess / 1000) * rho2; // grammi
+
+  const xG  = (A1 * x1 + A2 * x2) / (A1 + A2);
+  const yG  = (A1 * y1 + A2 * y2) / (A1 + A2);
+  const xCM = (m1 * x1 + m2 * x2) / (m1 + m2);
+  const yCM = (m1 * y1 + m2 * y2) / (m1 + m2);
+
+  const deltaX = Math.abs(xCM - xG);
+  const matLabel = r => r >= 8.5 ? 'Rame/Bronzo' : r >= 7 ? 'Acciaio' : r >= 2.5 ? 'Alluminio' : 'Plastica';
+
+  document.getElementById('bar_out').innerText =
+    `=== CALCOLO SU CARTA (Origine x=0, y=0 in basso a sinistra) ===\n` +
+    `1. PEZZO 1 (Sx - ${matLabel(rho1)}): A1 = ${L1}×${H1} = ${A1} mm² | Centro x1 = ${x1.toFixed(1)} mm | Massa m1 = ${(m1/1000).toFixed(2)} kg\n` +
+    `2. PEZZO 2 (Dx - ${matLabel(rho2)}): A2 = ${L2}×${H2} = ${A2} mm² | Centro x2 = ${L1} + ${L2}/2 = ${x2.toFixed(1)} mm | Massa m2 = ${(m2/1000).toFixed(2)} kg\n\n` +
+    `3. BARICENTRO GEOMETRICO G (usa le AREE):\n` +
+    `   xG = (A1·x1 + A2·x2) / (A1 + A2) = (${A1}×${x1.toFixed(0)} + ${A2}×${x2.toFixed(0)}) / ${A1+A2} = ${xG.toFixed(1)} mm\n` +
+    `   yG = ${yG.toFixed(1)} mm\n\n` +
+    `4. CENTRO DI MASSA CM (usa le MASSE in kg):\n` +
+    `   xCM = (m1·x1 + m2·x2) / (m1 + m2) = ${xCM.toFixed(1)} mm\n` +
+    `   yCM = ${yCM.toFixed(1)} mm\n\n` +
+    (deltaX < 0.5
+      ? `=> G e CM COINCIDONO (differenza ${deltaX.toFixed(1)} mm) perché la densità è uguale!`
+      : `=> CM si è spostato di ${deltaX.toFixed(1)} mm rispetto a G verso il blocco più pesante (${m1 > m2 ? matLabel(rho1)+' a Sx' : matLabel(rho2)+' a Dx'})!`);
+
+  // SVG dinamico
+  const totL = L1 + L2;
+  const maxH = Math.max(H1, H2);
+  const scale = Math.min(340 / totL, 100 / maxH);
+  const ox = 40, baseY = 128;
+  const w1 = L1 * scale, h1 = H1 * scale;
+  const w2 = L2 * scale, h2 = H2 * scale;
+  const gx = ox + xG * scale, gy = baseY - yG * scale;
+  const cmx = ox + xCM * scale, cmy = baseY - yCM * scale;
+  const col1 = rho1 >= 7 ? '#64748b' : '#38bdf8';
+  const col2 = rho2 >= 7 ? '#64748b' : '#38bdf8';
+
+  document.getElementById('bar_svg').innerHTML = `<svg width="420" height="160" viewBox="0 0 420 160">
+    <line x1="${ox}" y1="${baseY}" x2="${ox + w1 + w2 + 15}" y2="${baseY}" stroke="#475569" stroke-width="1.5"/>
+    <line x1="${ox}" y1="15" x2="${ox}" y2="${baseY}" stroke="#475569" stroke-width="1.5"/>
+    <rect x="${ox}" y="${baseY - h1}" width="${w1}" height="${h1}" fill="${col1}" fill-opacity="0.35" stroke="#94a3b8" stroke-width="1.5"/>
+    <rect x="${ox + w1}" y="${baseY - h2}" width="${w2}" height="${h2}" fill="${col2}" fill-opacity="0.35" stroke="#94a3b8" stroke-width="1.5"/>
+    <text x="${ox + w1/2}" y="${baseY - h1 - 5}" fill="#cbd5e1" font-size="9" text-anchor="middle">${matLabel(rho1)} (${(m1/1000).toFixed(2)}kg)</text>
+    <text x="${ox + w1 + w2/2}" y="${baseY - h2 - 5}" fill="#cbd5e1" font-size="9" text-anchor="middle">${matLabel(rho2)} (${(m2/1000).toFixed(2)}kg)</text>
+    <circle cx="${gx}" cy="${gy}" r="6" fill="#38bdf8" stroke="#fff" stroke-width="1.5"/>
+    <text x="${gx}" y="${gy - 10}" fill="#7dd3fc" font-size="10" font-weight="bold" text-anchor="middle">G (${xG.toFixed(0)}mm)</text>
+    <circle cx="${cmx}" cy="${cmy}" r="6" fill="#f59e0b" stroke="#fff" stroke-width="1.5"/>
+    <text x="${cmx}" y="${cmy + 18}" fill="#fcd34d" font-size="10" font-weight="bold" text-anchor="middle">CM (${xCM.toFixed(0)}mm)</text>
+    <text x="210" y="150" fill="#94a3b8" font-size="9.5" text-anchor="middle">Blu = Baricentro (forma)  |  Arancione = Centro di Massa (peso)</text>
+  </svg>`;
+}
+
+function calcAll(){ calcEasy(); calcComp(); calcBaricentro(); calcCJ(); calcJ(); calcP(); calcPC(); calcSald(); solveSandbox(); }
 updateEasyPitches(true); calcAll(); renderTraining();
 </script>
 </body>
